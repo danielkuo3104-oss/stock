@@ -1238,7 +1238,8 @@
       const RZ = jnRealized(J.holdings || [], scope);
       const LV = jnLiveUnrealized(J, scope, cur, k);   // 庫存損益以「目前持股」逐檔加總為準（與圖表一致）
       const kpi = cur ? [
-        tile('總淨值', jnFmt(cur[k.v]), `<span class="text-slate-400">資料日 ${lastDate.slice(5).replace('-', '/')}</span>`),
+        // 總淨值與庫存損益同一來源：有逐檔持股時＝成本＋庫存損益（日誌現價），否則用紀錄中心最後一筆
+        tile('總淨值', jnFmt(LV.live ? LV.cost + LV.pl : cur[k.v]), LV.live ? '<span class="text-slate-400">依日誌現價</span>' : `<span class="text-slate-400">資料日 ${lastDate.slice(5).replace('-', '/')}</span>`),
         tile('今日損益', `<span class="${jnCol(cur[k.day])}">${jnSigned(cur[k.day])}</span>`, cur[k.v] ? `<span class="${jnCol(cur[k.day])}">${jnPct(cur[k.day] / (cur[k.v] - cur[k.day]) * 100)}</span>` : ''),
         tile('庫存成本', jnFmt(LV.cost), ''),
         tile('庫存損益', `<span class="${jnCol(LV.pl)}">${jnSigned(LV.pl)}</span>`, `<span class="${jnCol(LV.roi)}">報酬率 ${jnPct(LV.roi)}</span>`),
@@ -2604,6 +2605,7 @@
           </label>
         </div>
         ${!pzState.settings.emailAlerts ? '<div class="text-[11px] text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-500/10 rounded-xl px-3 py-2"><i class="fa-solid fa-circle-info mr-1"></i>尚未開啟寄信提醒：提醒仍會保存，但不會寄信。</div>' : ''}
+        ${pzDailyReportHtml()}
         <div class="rounded-2xl border border-slate-200 dark:border-slate-800 p-3 sm:p-4 space-y-3">
           <div class="flex items-center justify-between"><span class="text-xs font-black text-slate-700 dark:text-slate-200">${f.id ? '編輯提醒' : '新增提醒'}</span>${pzTierLine('alert', list.length)}</div>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -2662,6 +2664,31 @@
       document.getElementById('pzA_name').textContent = s ? `${s.name}・現價 ${s.price}` : '';
       document.getElementById('pzA_unlisted').innerHTML = code.length >= 4 ? pzUnlistedHtml(code, 'pzA_req') : '';
       pzStagePreview();
+    }
+    // 📬 每日日報：盤後依個人持股／關注／提醒產生，資料到齊才寄（15:35～20:35 每小時檢查）
+    let pzReportBusy = false;
+    function pzDailyReportHtml() {
+      const on = !!pzState.settings.dailyReport, last = pzState.settings.reportLastSent || '';
+      return `<div class="rounded-2xl border ${on ? 'border-brand-500/40 bg-brand-500/5' : 'border-slate-200 dark:border-slate-800'} p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+        <label class="flex items-start gap-2 cursor-pointer select-none min-w-0">
+          <input type="checkbox" ${on ? 'checked' : ''} onchange="pzSetDailyReport(this.checked)" class="w-4 h-4 mt-0.5 accent-brand-600">
+          <span class="text-xs"><b><i class="fa-solid fa-envelope-open-text text-brand-500 mr-1"></i>每日日報</b>　每個交易日收盤後寄到 <span class="font-mono break-all">${escHtml(currentUser.email)}</span><br>
+            <span class="text-[10px] text-slate-500 dark:text-slate-400">內容：大盤與法人、我的持股今日損益（有投資日誌或手動記帳）、焦點個股（大漲跌、漲跌停、爆量、十日新高低、接近目標價、處置注意、法人上榜）、關注名單、到價提醒進度、持股族群。資料到齊才寄，最晚 20:35。${last ? '<br>最近寄出：' + escHtml(last) : ''}</span></span>
+        </label>
+        <button onclick="pzSendReportNow()" ${pzReportBusy ? 'disabled' : ''} class="${pzBtnGhost} shrink-0">${pzReportBusy ? '<i class="fa-solid fa-spinner fa-spin mr-1"></i>產生中…' : '<i class="fa-solid fa-paper-plane mr-1"></i>立即寄一封測試'}</button>
+      </div>`;
+    }
+    async function pzSetDailyReport(on) {
+      try { const r = await pzPost('saveSettings', { dailyReport: on }); if (r.success) { pzState.settings.dailyReport = on; pzToast(on ? '已開啟每日日報，交易日收盤後寄出' : '已關閉每日日報'); } else pzToast(r.message || '設定失敗', true); }
+      catch (e) { pzToast(e.message, true); }
+      renderPzAlerts();
+    }
+    async function pzSendReportNow() {
+      if (pzReportBusy) return;
+      pzReportBusy = true; renderPzAlerts();
+      try { const r = await pzPost('sendDailyReport', {}, 120000); pzToast(r.message || (r.success ? '已寄出' : '寄送失敗'), !r.success); }
+      catch (e) { pzToast(e.message, true); }
+      pzReportBusy = false; renderPzAlerts();
     }
     async function pzSetEmail(on) {
       try { const r = await pzPost('saveSettings', { emailAlerts: on }); if (r.success) { pzState.settings.emailAlerts = on; pzToast(on ? '已開啟寄信提醒' : '已關閉寄信提醒'); } else pzToast(r.message || '設定失敗', true); }
