@@ -1300,6 +1300,8 @@ const ctl = journalState.ctl = new AbortController(), t0 = Date.now();
             ${chartBox('jc_daily', '每日損益變動')}
             ${chartBox('jc_split', '個股 vs ETF 含息報酬率')}
             ${chartBox('jc_cost', '個股 vs ETF 成本趨勢')}
+            ${chartBox('jc_costmix', '成本占比變化', '投入的成本中，個股與 ETF 各占多少')}
+            ${chartBox('jc_plmix', '獲利占比變化', '賺或賠的金額中，個股與 ETF 各占多少；賺錢畫在 0 線上方，賠錢畫在下方')}
             ${chartBox('jc_alloc', '持股現況配置', '', true)}
             ${chartBox('jc_contrib', '損益貢獻（含息總損益）', '', true)}
           </div>
@@ -1562,8 +1564,101 @@ const ctl = journalState.ctl = new AbortController(), t0 = Date.now();
         ['總成本', jnFmt(ct)]
       ] : []);
 
+      renderMixCharts(H, dates);
       renderAllocChart();
       renderContribChart();
+    }
+
+    // 個股與 ETF 的占比：以兩者絕對值合計為 100%，保留正負號（賠錢為負）
+    function mixShare(a, b) {
+      const num = v => (v === null || v === undefined || isNaN(v)) ? 0 : v;
+      const t = Math.abs(num(a)) + Math.abs(num(b));
+      return t ? [num(a) / t * 100, num(b) / t * 100] : [null, null];
+    }
+    function renderMixCharts(H, dates) {
+      const pct1 = v => Math.abs(v).toFixed(1) + '%';
+      const ppDiff = v => (v > 0 ? '+' : '') + v.toFixed(1) + ' 個百分點';
+      const ends = sh => { const v = sh.filter(x => x[0] !== null); return v.length ? [v[0], v[v.length - 1]] : null; };
+
+      // 成本占比
+      const cost = H.map(h => mixShare(h.sCost, h.eCost)), ce = ends(cost);
+      mixChart('jc_costmix', dates, cost, H.map(h => [h.sCost, h.eCost]), v => jnFmt(v));
+      setChartNote('jc_costmix', ce ? [
+        ['個股', pct1(ce[1][0])],
+        ['ETF', pct1(ce[1][1])],
+        H.length > 1 ? ['ETF 區間變化', ppDiff(ce[1][1] - ce[0][1])] : null
+      ] : []);
+
+      // 獲利占比（可切換含息與否、占比或金額）
+      const withDiv = journalState.mixDiv !== 'nodiv', amount = journalState.mixView === 'amt';
+      const sk = withDiv ? 'sPlDiv' : 'sPl', ek = withDiv ? 'ePlDiv' : 'ePl';
+      setChartTools('jc_plmix', `<div class="flex flex-wrap justify-end gap-1.5">${jnSeg(amount ? 'amt' : 'share', [['share', '占比'], ['amt', '金額']], 'setMixView')}${jnSeg(withDiv ? 'div' : 'nodiv', [['div', '含息'], ['nodiv', '不含息']], 'setMixDiv')}</div>`);
+      const pl = H.map(h => mixShare(h[sk], h[ek])), pe = ends(pl);
+      if (amount) lineChart('jc_plmix', dates, [
+        { name: '個股損益', values: H.map(h => h[sk]), color: JN_COLORS.b },
+        { name: 'ETF 損益', values: H.map(h => h[ek]), color: JN_COLORS.d }
+      ], v => jnSigned(v), false, { zero: true });
+      else mixChart('jc_plmix', dates, pl, H.map(h => [h[sk], h[ek]]), v => jnSigned(v));
+      if (!pe) { setChartNote('jc_plmix', []); return; }
+      const [first, last] = pe, up = x => x[0] >= 0 && x[1] >= 0, down = x => x[0] <= 0 && x[1] <= 0;
+      const part = v => (up(last) ? '占獲利 ' : '占虧損 ') + pct1(v);
+      setChartNote('jc_plmix', up(last) || down(last) ? [
+        ['個股', part(last[0])],
+        ['ETF', part(last[1])],
+        H.length > 1 && up(first) && up(last) ? ['ETF 區間變化', ppDiff(last[1] - first[1])] : null,
+        up(last) && ce ? ['ETF 占成本', pct1(ce[1][1])] : null
+      ] : [
+        ['目前一賺一賠', ''],
+        ['個股', jnSigned(H[H.length - 1][sk]), jnCol(last[0])],
+        ['ETF', jnSigned(H[H.length - 1][ek]), jnCol(last[1])]
+      ]);
+    }
+    function setMixView(v) { journalState.mixView = v; if (journalState.data) renderJournalCharts(journalState.data); }
+    function setMixDiv(v) { journalState.mixDiv = v; if (journalState.data) renderJournalCharts(journalState.data); }
+
+    // 占比堆疊面積圖。shares：每日 [個股%, ETF%]（可為負）；raw：對應金額，供提示框顯示
+    function mixChart(id, dates, shares, raw, fmt) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const S = [{ name: '個股', color: JN_COLORS.b }, { name: 'ETF', color: JN_COLORS.d }];
+      const lg = document.getElementById(id + '_legend');
+      if (lg) lg.innerHTML = S.map(s => `<span class="inline-flex items-center gap-1 text-slate-500 dark:text-slate-400"><span class="inline-block w-2 h-2 rounded-sm" style="background:${s.color}"></span>${s.name}</span>`).join('');
+      const has = i => shares[i][0] !== null, valid = shares.filter(v => v[0] !== null);
+      if (!valid.length) { el.innerHTML = '<div class="h-full flex items-center justify-center text-[11px] text-slate-400">暫無資料</div>'; return; }
+      const W = Math.max(el.clientWidth, 240), Hh = Math.max(el.clientHeight, 160), padL = 44, padR = 6, padT = 8, padB = 18, n = dates.length;
+      const pos = v => Math.max(v, 0), neg = v => Math.min(v, 0);
+      const lo = valid.some(v => v[0] < 0 || v[1] < 0) ? -100 : 0, hi = valid.some(v => v[0] > 0 || v[1] > 0) ? 100 : 0;
+      const x = i => padL + (n <= 1 ? 0 : i / (n - 1)) * (W - padL - padR);
+      const y = v => padT + (1 - (v - lo) / (hi - lo)) * (Hh - padT - padB);
+      const step = hi - lo > 100 ? 50 : 25;
+      let g = '';
+      // 連續有資料的區段各自成一塊，缺資料的日子留白
+      const runs = [];
+      for (let i = 0; i < n; i++) if (has(i)) { if (i && has(i - 1)) runs[runs.length - 1].push(i); else runs.push([i]); }
+      const layer = (k, sign) => i => { const f = sign > 0 ? pos : neg, base = k ? f(shares[i][0]) : 0; return [base, base + f(shares[i][k])]; };
+      runs.forEach(r => [1, -1].forEach(sign => S.forEach((s, k) => {
+        const at = layer(k, sign), pts = r.map(i => [x(i), ...at(i)]);
+        if (pts.length === 1) { pts[0][0] = Math.min(pts[0][0], W - padR - 3); pts.push([pts[0][0] + 3, pts[0][1], pts[0][2]]); }
+        if (!pts.some(p => p[1] !== p[2])) return;
+        g += `<polygon points="${pts.map(p => p[0].toFixed(1) + ',' + y(p[2]).toFixed(1)).concat(pts.slice().reverse().map(p => p[0].toFixed(1) + ',' + y(p[1]).toFixed(1))).join(' ')}" fill="${s.color}" fill-opacity="0.8"/>`;
+        // 兩塊之間留 2px 底色縫，不靠顏色也分得出來
+        if (k) g += `<polyline points="${pts.map(p => p[0].toFixed(1) + ',' + y(p[1]).toFixed(1)).join(' ')}" fill="none" class="stroke-slate-50 dark:stroke-slate-950" stroke-width="2"/>`;
+      })));
+      for (let t = lo; t <= hi; t += step) g += `<line x1="${padL}" x2="${W - padR}" y1="${y(t)}" y2="${y(t)}" stroke="currentColor" stroke-opacity="${t === 0 && lo < 0 ? 0.7 : 0.15}"/><text x="${padL - 5}" y="${y(t) + 3}" text-anchor="end" font-size="9" fill="currentColor" fill-opacity="0.75" font-family="inherit">${t}%</text>`;
+      // 右端直接標出最新占比
+      let e = n - 1; while (!has(e)) e--;
+      S.forEach((s, k) => {
+        const v = shares[e][k], [a, b] = layer(k, v < 0 ? -1 : 1)(e);
+        if (Math.abs(y(a) - y(b)) < 22) return;
+        const lab = `${s.name} ${Math.abs(v).toFixed(0)}%`, tw = 58, cy = (y(a) + y(b)) / 2, rx = Math.max(padL + 4, x(e) - tw - 6);
+        g += `<rect x="${rx}" y="${cy - 9}" width="${tw}" height="18" rx="6" class="fill-white dark:fill-slate-900"/><text x="${rx + tw / 2}" y="${cy + 3.5}" text-anchor="middle" font-size="10" font-weight="700" font-family="inherit" class="fill-slate-700 dark:fill-slate-200">${lab}</text>`;
+      });
+      const li = [0, Math.floor((n - 1) / 2), n - 1].filter((v, i, a) => a.indexOf(v) === i);
+      g += li.map((i, k) => `<text x="${x(i)}" y="${Hh - 4}" text-anchor="${k === 0 ? 'start' : (i === n - 1 ? 'end' : 'middle')}" font-size="9" fill="currentColor" fill-opacity="0.75" font-family="inherit">${dates[i].slice(5).replace('-', '/')}</text>`).join('');
+      g += `<line class="jc-cross" x1="0" x2="0" y1="${padT}" y2="${Hh - padB}" stroke="currentColor" stroke-opacity="0.7" stroke-dasharray="2 2" visibility="hidden"/>`;
+      g += `<rect x="${padL}" y="${padT}" width="${W - padL - padR}" height="${Hh - padT - padB}" fill="transparent"/>`;
+      el.innerHTML = `<svg width="${W}" height="${Hh}" class="block text-slate-500 dark:text-slate-400" role="img" aria-label="個股與 ETF 占比變化，最新：個股 ${shares[e][0].toFixed(1)}%，ETF ${shares[e][1].toFixed(1)}%">${g}</svg><div class="jc-tip hidden absolute top-1 z-10 pointer-events-none bg-slate-900/95 text-slate-100 text-[10px] font-mono rounded-lg px-2 py-1.5 shadow-xl border border-slate-700 whitespace-nowrap"></div>`;
+      attachHover(el, n, x, i => `<div class="font-bold text-slate-300 mb-0.5">${dates[i]}</div>` + S.map((s, k) => `<div><span style="color:${s.color}">●</span> ${s.name} <b>${has(i) ? shares[i][k].toFixed(1) + '%' : '--'}</b> <span class="text-slate-400">${raw[i][k] === null || raw[i][k] === undefined ? '--' : fmt(raw[i][k])}</span></div>`).join(''), padL, W - padR);
     }
     // 損益貢獻：含息（總損益＋配息）／不含息（總損益）切換
     function renderContribChart() {

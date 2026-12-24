@@ -2118,11 +2118,17 @@ video {
 .fill-slate-500 {
   fill: #64748b;
 }
+.fill-slate-700 {
+  fill: #334155;
+}
 .fill-slate-900 {
   fill: #0f172a;
 }
 .fill-white {
   fill: #fff;
+}
+.stroke-slate-50 {
+  stroke: #f8fafc;
 }
 .p-0 {
   padding: 0px;
@@ -3251,11 +3257,17 @@ th button.sp-sort.on { color: #3b82f6; }
 .dark\:fill-slate-100:is(.dark *) {
   fill: #f1f5f9;
 }
+.dark\:fill-slate-200:is(.dark *) {
+  fill: #e2e8f0;
+}
 .dark\:fill-slate-400:is(.dark *) {
   fill: #94a3b8;
 }
 .dark\:fill-slate-900:is(.dark *) {
   fill: #0f172a;
+}
+.dark\:stroke-slate-950:is(.dark *) {
+  stroke: #020617;
 }
 .dark\:text-amber-300:is(.dark *) {
   --tw-text-opacity: 1;
