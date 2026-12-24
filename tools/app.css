@@ -1,0 +1,86 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ===== 共用外觀 ===== */
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 120px; }
+body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); -webkit-tap-highlight-color: transparent; }
+.font-mono, .stock-price, .market-val, table { font-variant-numeric: tabular-nums; }
+/* 加到主畫面時內容會延伸到狀態列下方：頁首讓出時鐘的位置 */
+header { padding-top: max(.75rem, env(safe-area-inset-top)) !important; }
+:where(button, a, [onclick], summary) { touch-action: manipulation; }
+:where(button, a, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
+button:active { opacity: .75; }
+
+/* 觸控：可點範圍上下各加大 7px；輸入框 16px，iPhone／iPad 點輸入框時不會自動放大畫面 */
+@media (pointer: coarse) {
+  :where(button) { position: relative; }
+  button::after { content: ''; position: absolute; inset: -7px 0; }
+  input:not([type=checkbox]):not([type=radio]), select, textarea { font-size: 16px !important; }
+}
+
+/* 縮小的加權列：浮在內容上方，不再佔住一塊空白；族群頁才固定佔位 */
+#stickyMiniBar { position: absolute; top: 100%; left: 0; }
+body[data-tab=sector] #stickyMiniBar { position: static; }
+
+/* 手機底部分頁列 */
+.sp-tabbar { display: none; }
+@media (max-width: 767px) {
+  .sp-tabbar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); background: rgb(255 255 255 / .96); border-top: 1px solid #e2e8f0; }
+  .dark .sp-tabbar { background: rgb(15 23 42 / .97); border-color: #1e293b; }
+  .sp-tabbar a { flex: 1; min-height: 46px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 11px; border-radius: 12px; }
+  .sp-tabbar a > * + * { margin-left: 0 !important; }
+  .sp-tabbar a i { font-size: 18px; }
+  .sp-tabbar a.font-bold { background: rgb(59 130 246 / .12); }
+  body { padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
+  body.auth-open .sp-tabbar { display: none; }
+  #toastDisclaimer, #refreshToast, #pzToast { bottom: calc(72px + env(safe-area-inset-bottom)) !important; }
+}
+
+/* 大盤當日區間：低—高之間，標出昨收與現在位置 */
+.sp-range { position: relative; height: 6px; border-radius: 3px; background: linear-gradient(90deg, #22c55e55, #94a3b833 50%, #ef444455); }
+.sp-range i { position: absolute; top: 50%; transform: translate(-50%, -50%); }
+.sp-range .prev { width: 2px; height: 14px; background: #94a3b8; }
+.sp-range .now { width: 14px; height: 14px; border-radius: 50%; background: currentColor; border: 3px solid #fff; box-shadow: 0 1px 4px rgb(0 0 0 / .35); }
+.dark .sp-range .now { border-color: #0f172a; }
+
+/* 族群熱度：橫條長度＝漲跌幅大小 */
+.sp-heat { display: grid; grid-template-columns: minmax(4.5em, 7.5em) minmax(0, 1fr) 4.2em; align-items: center; gap: 10px; width: 100%; padding: 6px 8px; border-radius: 10px; text-align: left; font-size: 13px; }
+.sp-heat:hover { background: rgb(148 163 184 / .12); }
+.sp-heat .bar { position: relative; height: 12px; }
+.sp-heat .bar { border-radius: 4px; background: rgb(148 163 184 / .14); overflow: hidden; }
+.sp-heat .bar b { position: absolute; inset: 0 auto 0 0; border-radius: 4px; }
+.sp-heat .bar b.up { background: #ef4444; }
+.sp-heat .bar b.dn { background: #22c55e; }
+
+/* 連線狀態列 */
+#spNetBar { display: none; }
+#spNetBar.on, #spAuthBar.on { display: flex; align-items: center; gap: 10px; position: fixed; z-index: 75; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom)); width: max-content; max-width: min(640px, calc(100vw - 24px)); padding: 10px 10px 10px 14px; border-radius: 14px; font-size: 13px; line-height: 1.45; color: #fff; background: #0f172a; border: 1px solid #334155; box-shadow: 0 12px 32px rgb(0 0 0 / .35); }
+#spAuthBar.on { bottom: calc(76px + env(safe-area-inset-bottom)); }
+#spNetBar .i { flex: none; width: 9px; height: 9px; border-radius: 50%; background: #f59e0b; }
+#spNetBar.slow .i { animation: pulse 1.4s ease-in-out infinite; }
+#spNetBar.bad .i { background: #f43f5e; }
+#spNetBar .t, #spAuthBar .t { flex: 1; min-width: 0; }
+#spNetBar .r, #spAuthBar .r { flex: none; min-height: 36px; padding: 0 14px; border-radius: 10px; font-weight: 700; background: #2563eb; }
+#spNetBar .x, #spAuthBar .x { flex: none; width: 32px; min-height: 36px; color: #cbd5e1; }
+@media (max-width: 767px) {
+  #spNetBar.on { bottom: calc(72px + env(safe-area-inset-bottom)); width: calc(100vw - 24px); }
+  #spAuthBar.on { bottom: calc(136px + env(safe-area-inset-bottom)); width: calc(100vw - 24px); }
+}
+@keyframes pulse { 50% { opacity: .35; } }
+
+/* 可排序的表頭 */
+th button.sp-sort { font: inherit; color: inherit; white-space: nowrap; }
+th button.sp-sort.on { color: #3b82f6; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  .animate-marquee { animation: none; white-space: normal; }
+}
+
+/* 直向平板：頁首維持一列 */
+@media (min-width: 768px) and (max-width: 1023px) {
+  header nav a i { display: none !important; }
+  header h1 > span:last-child { display: none; }
+  header p.truncate { max-width: 190px; }
+}

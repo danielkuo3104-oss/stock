@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="zh-TW" class="dark">
 <head>
-  <link rel="icon" href="/icon.png" type="image/png">
-  <link rel="apple-touch-icon" href="/icon.png">
+  <link rel="icon" href="/assets/icon-64.png" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/icon-180.png">
   <meta name="apple-mobile-web-app-title" content="股市助手">
   <meta name="application-name" content="股市助手">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -10,11 +10,12 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>個人化關注 - 股市助手 SectorPulse</title>
 
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="assets/fa/css/all.min.css">
+  <link rel="stylesheet" href="assets/app.css">
+  <script src="assets/net.js"></script>
 
   <script>
     window.addEventListener('error', function (e) {
@@ -24,22 +25,6 @@
         b.textContent = '頁面程式錯誤（請截圖回報）：' + (e.message || '未知錯誤') + (e.filename ? '｜行 ' + e.lineno : '') + '｜' + navigator.userAgent;
       } catch (x) {}
     });
-  </script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            brand: { 500: '#3b82f6', 600: '#2563eb' },
-            stockRed: '#ef4444',
-            stockGreen: '#22c55e',
-            limitUp: '#dc2626',
-            limitDown: '#16a34a'
-          }
-        }
-      }
-    }
   </script>
   <style>
     ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -68,8 +53,14 @@
     </div>
   </div>
 
+  <nav class="sp-tabbar" aria-label="主要分頁">
+        <a href="index.html" class="text-slate-600 dark:text-slate-400 hover:text-brand-500 transition flex items-center space-x-1.5"><i class="fa-solid fa-house"></i><span>首頁</span></a>
+        <a href="index.html#sector" class="pro-only text-slate-600 dark:text-slate-400 hover:text-brand-500 transition flex items-center space-x-1.5"><i class="fa-solid fa-layer-group"></i><span>族群</span></a>
+        <a href="personal.html" class="text-brand-500 font-bold flex items-center space-x-1.5"><i class="fa-solid fa-user-gear"></i><span>個人化</span></a>
+      </nav>
+
   <div class="sticky top-0 z-40 w-full shadow-sm">
-    <header class="bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-3 sm:px-8 py-3 w-full">
+    <header class="bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-3 sm:px-4 lg:px-8 py-3 w-full">
       <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-y-3">
         <a href="index.html" class="flex items-center space-x-2 sm:space-x-3 min-w-0">
           <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl sm:rounded-2xl bg-gradient-to-tr from-brand-600 to-indigo-500 flex items-center justify-center shadow-lg shadow-brand-500/20 shrink-0">
@@ -99,7 +90,7 @@
           </button>
           <button onclick="toggleLargeFont()" id="btnLargeFont" class="px-2 py-1.5 sm:px-2.5 sm:py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-brand-500 transition text-[10px] sm:text-xs font-bold flex items-center space-x-1 border border-transparent">
             <i class="fa-solid fa-text-height"></i>
-            <span id="largeFontText" class="hidden sm:inline">大字</span>
+            <span id="largeFontText" class="hidden lg:inline">大字</span>
           </button>
           <span id="userBadge" class="text-[10px] sm:text-xs px-2 py-1 sm:px-3 sm:py-1.5 rounded-full font-medium whitespace-nowrap"></span>
           <button onclick="logout()" class="text-[10px] sm:text-xs bg-slate-100 dark:bg-slate-800 hover:bg-red-500/20 hover:text-red-500 text-slate-500 px-2 py-1.5 sm:px-3 sm:py-1.5 rounded-lg transition border border-slate-200 dark:border-slate-700" title="登出系統">
@@ -108,11 +99,6 @@
         </div>
       </div>
 
-      <div class="flex md:hidden items-center justify-center gap-8 mt-3 pt-3 border-t border-slate-200 dark:border-slate-800 text-xs w-full">
-        <a href="index.html" class="text-slate-600 dark:text-slate-400 hover:text-brand-500 transition flex items-center space-x-1.5"><i class="fa-solid fa-house"></i><span>首頁</span></a>
-        <a href="index.html#sector" class="pro-only text-slate-600 dark:text-slate-400 hover:text-brand-500 transition flex items-center space-x-1.5"><i class="fa-solid fa-layer-group"></i><span>族群選股</span></a>
-        <a href="personal.html" class="text-brand-500 font-bold flex items-center space-x-1.5"><i class="fa-solid fa-user-gear"></i><span>個人化</span></a>
-      </div>
     </header>
   </div>
 
@@ -250,15 +236,27 @@
       document.getElementById('memberView').classList.remove('hidden');
       if (/^#(journal|alerts|track|notes)$/.test(location.hash)) setTimeout(() => switchPersonalTab(location.hash.slice(1)), 0);
       renderSummary();
+      SP.watchReady(watchSyncCfg());
+      SP.keepFresh({
+        keys: ['stocks'],
+        staleMs: () => (pfIsTradingDay(pfToday()) && pfNowMin() >= 510 && pfNowMin() < 930) ? 5 * 60e3 : 30 * 60e3,
+        refresh: () => { fetchStocks(true); pfResumePersonal(); },
+        retry: () => { handleRefresh(); pfResumePersonal(); }
+      });
       fetchStocks();
+    }
+    // 回到前景：日誌或個人資料上次因斷線讀取失敗 → 自動再讀一次（不影響正在編輯的內容）
+    function pfResumePersonal() {
+      if (journalState.error && journalState.error.code === 'NET' && !journalState.loading) loadJournal(false);
+      if (pzState.error && !pzState.loaded && !pzState.loading) pzLoad(true);
     }
 
     // 向後端同步最新等級（與首頁一致；管理員改等級後不必重新登入）
     async function syncProfile() {
       if (!currentUser || !currentUser.token || currentUser.role === 'guest') return;
       try {
-        const res = await fetch(BACKEND_API_URL, { method: 'POST', body: JSON.stringify({ action: 'me', email: currentUser.email, token: currentUser.token }) });
-        const r = await res.json();
+        const r = await SP.post(BACKEND_API_URL, { action: 'me', email: currentUser.email, token: currentUser.token }, { timeout: 20000, retries: 1 });
+        if (r && r.code === 'AUTH') { SP.authBar(logout); return; }
         if (!r || !r.success || !r.user) return;
         Object.assign(currentUser, { tier: r.user.tier, role: r.user.role, name: r.user.name || currentUser.name, hasJournal: r.user.hasJournal });
         const key = 'sectorpulse_user';
@@ -273,7 +271,7 @@
       const el = document.getElementById('userBadge');
       const tier = currentUser.tier || '初級韭菜';
       if (currentUser.role === 'admin') {
-        el.innerHTML = `<i class="fa-solid fa-shield-halved mr-1 text-blue-600 dark:text-blue-400"></i><span>${escHtml(currentUser.name)} (管理員 · 韭皇)</span>`;
+        el.innerHTML = `<i class="fa-solid fa-shield-halved mr-1 text-blue-600 dark:text-blue-400"></i><span>${escHtml(currentUser.name)}<span class="hidden lg:inline"> (管理員 · 韭皇)</span></span>`;
         el.className = 'text-[10px] sm:text-xs px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full font-bold bg-blue-50 dark:bg-blue-500/15 text-blue-600 dark:text-blue-300 border border-blue-200 dark:border-blue-500/40 whitespace-nowrap inline-flex items-center';
       } else if (currentUser.role === 'guest') {
         el.innerHTML = `<i class="fa-solid fa-user-secret mr-1"></i><span>訪客</span>`;
@@ -288,7 +286,7 @@
     function logout() {
       try {
         if (currentUser && currentUser.token) {
-          fetch(BACKEND_API_URL, { method: 'POST', body: JSON.stringify({ action: 'logout', token: currentUser.token }) }).catch(() => {});
+          fetch(BACKEND_API_URL, { method: 'POST', body: JSON.stringify({ action: 'logout', token: currentUser.token }), keepalive: true }).catch(() => {});
         }
       } catch (e) {}
       localStorage.removeItem('sectorpulse_user');
@@ -364,13 +362,15 @@
       const txt = (prefix ? prefix + ' ' : '') + (f.lv === 'today' || f.lv === 'unknown' ? f.text : pfShort(date) + ' ' + f.text);
       return `<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold whitespace-nowrap align-middle ${PF_CLS[f.lv]}">${escHtml(txt)}</span>`;
     }
-    async function pfLoadHolidays() {
-      if (pfHolidays) return;
-      try {
-        const res = await fetch(PF_HOLIDAYS_URL);
-        const text = await res.text();
-        pfHolidays = text.split(/\r\n|\n/).slice(1).map(l => pfNormDate(parseCsvRow(l)[0] || '')).filter(Boolean);
-      } catch (e) { pfHolidays = []; }
+    function pfLoadHolidays() {
+      return SP.load({
+        key: 'holidays', label: '休市表', url: PF_HOLIDAYS_URL, quiet: true, maxAge: 6 * 3600e3, timeout: 10000, retries: 1, check: SP.csvCheck,
+        onData: text => {
+          pfHolidays = text.split(/\r\n|\n/).slice(1).map(l => pfNormDate(parseCsvRow(l)[0] || '')).filter(Boolean);
+          // 休市表比個股晚到：重算一次資料日期
+          if (dataLoaded && pfStocksText) { parseStocks(pfStocksText, pfStocksTs); pfAfterStocks(); }
+        }
+      });
     }
     function pfRenderFresh() {
       const ts = document.getElementById('dataTimestamp');
@@ -409,35 +409,36 @@
     async function handleRefresh() {
       const icon = document.getElementById('refreshIcon');
       icon.classList.add('fa-spin');
-      try { await fetchStocks(); } finally { setTimeout(() => icon.classList.remove('fa-spin'), 600); }   // fetchStocks 內含高點追蹤
+      try { await fetchStocks(true); } finally { setTimeout(() => icon.classList.remove('fa-spin'), 600); }   // fetchStocks 內含高點追蹤
     }
 
     // ---------- 讀取個股資料（與首頁同一張工作表、同樣欄位定義）----------
-    async function fetchStocks() {
+    let pfStocksText = '', pfStocksTs = 0, pfForce = false;
+    async function fetchStocks(force) {
       if (!currentUser || currentUser.role === 'guest') return;
-      await pfLoadHolidays();
-      try {
-        const ctl = new AbortController();
-        const timer = setTimeout(() => ctl.abort(), 15000);
-        let text = '';
-        try {
-          const res = await fetch(CSV_STOCKS_URL + '&_t=' + Date.now(), { signal: ctl.signal, cache: 'no-store' });
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          text = await res.text();
-        } finally { clearTimeout(timer); }
-        if (!text || /^\s*<(!doctype|html)/i.test(text)) throw new Error('非 CSV 內容');
-        parseStocks(text);
-        if (stockMap.size === 0) throw new Error('無個股資料');
-        dataLoaded = true;
-        await Promise.all([loadHighs(), loadDisposal()]);
-        applyDisposal();
-        try { renderWatchAlerts(); } catch (e) {}
-      } catch (e) {
-        if (dataLoaded) return;   // 已有舊資料則保留畫面
+      pfForce = force === true;
+      pfLoadHolidays();                      // 不等待：休市表卡住也不影響個股
+      const extra = Promise.all([loadHighs(), loadDisposal()]);
+      const r = await SP.load({
+        key: 'stocks', label: '個股資料', url: CSV_STOCKS_URL, timeout: 15000, maxAge: pfForce ? 0 : 45000, check: SP.csvCheck,
+        onData: (text, meta) => {
+          parseStocks(text, meta.ts);
+          if (stockMap.size === 0) throw new Error('無個股資料');
+          pfStocksText = text; pfStocksTs = meta.ts;
+          dataLoaded = true;
+          pfAfterStocks();
+        },
+        onSame: meta => { pfStocksTs = meta.ts; pfLoadTime = SP.hm(meta.ts); pfRenderFresh(); }
+      });
+      if (!r.ok && !r.replaced && !dataLoaded) {
         document.getElementById('dataTimestamp').textContent = '資料讀取失敗';
-        document.getElementById('watchCardsGrid').innerHTML = '<div class="col-span-full py-10 text-center text-xs text-amber-600 dark:text-amber-400"><i class="fa-solid fa-triangle-exclamation mr-1"></i>個股資料暫時無法取得，請稍後按右上角刷新</div>';
-        return;
+        document.getElementById('watchCardsGrid').innerHTML = `<div class="col-span-full py-10 text-center space-y-3 text-xs text-amber-600 dark:text-amber-400"><div><i class="fa-solid fa-triangle-exclamation mr-1"></i>個股資料暫時無法取得（${escHtml(r.error || '')}）</div><button onclick="handleRefresh()" class="px-4 py-2 rounded-xl bg-brand-600 text-white font-bold">重試</button></div>`;
       }
+      await extra;
+    }
+    function pfAfterStocks() {
+      applyDisposal();
+      try { renderWatchAlerts(); } catch (e) {}
       renderSummary();
       renderWatchCards();
     }
@@ -445,15 +446,10 @@
     // 高點追蹤：讀不到時靜默略過，不影響關注清單
     async function loadHighs() {
       if (!CSV_HIGHS_URL) return;
+      await SP.load({ key: 'highs', label: '高點追蹤', url: CSV_HIGHS_URL, quiet: true, timeout: 12000, maxAge: pfForce ? 0 : 45000, check: SP.csvCheck, onData: pfUseHighs });
+    }
+    function pfUseHighs(text) {
       try {
-        const ctl = new AbortController();
-        const timer = setTimeout(() => ctl.abort(), 12000);
-        let text = '';
-        try {
-          const res = await fetch(CSV_HIGHS_URL + '&_t=' + Date.now(), { signal: ctl.signal, cache: 'no-store' });
-          if (res.ok) text = await res.text();
-        } finally { clearTimeout(timer); }
-        if (!text || /^\s*<(!doctype|html)/i.test(text)) return;
         const rows = text.split(/\r\n|\n/).filter(l => l.trim()).map(parseCsvRow);
         const hdr = rows[0].map(h => h.trim().replace(/\s+/g, ''));
         const ix = (...names) => { for (const n of names) { const i = hdr.indexOf(n); if (i >= 0) return i; } return -1; };
@@ -480,6 +476,7 @@
           if (c > 0) m.gap = (c / m.prevHigh - 1) * 100;
         });
         highMap = map;
+        if (dataLoaded) renderWatchCards();
       } catch (e) { console.warn('高點追蹤讀取失敗', e); }
     }
     // 高點追蹤與該檔報價同一天才顯示新高標籤
@@ -491,7 +488,7 @@
       return `<span class="px-1.5 py-0.5 rounded text-[9px] whitespace-nowrap ${st}">${escHtml(h.status)}</span>`;
     }
 
-    function parseStocks(csvText) {
+    function parseStocks(csvText, ts = Date.now()) {
       const grid = csvText.split(/\r\n|\n/).filter(l => l.trim() !== '').map(parseCsvRow);
       if (grid.length < 2) return;
 
@@ -503,10 +500,8 @@
       document.getElementById('maintenanceOverlay').classList.toggle('hidden', !(isMaint && currentUser.role !== 'admin'));
 
       const at2 = (grid[1] && grid[1][45]) ? grid[1][45].trim() : '';
-      const now = new Date();
-      const t = [now.getHours(), now.getMinutes(), now.getSeconds()].map(n => String(n).padStart(2, '0')).join(':');
-      pfLoadTime = t.slice(0, 5);
-      document.getElementById('dataTimestamp').textContent = `讀取 ${t}`;
+      pfLoadTime = SP.hm(ts);
+      document.getElementById('dataTimestamp').textContent = `讀取 ${pfLoadTime}`;
 
       const volHeaders = [], pctHeaders = [];
       for (let c = 34; c <= 43; c++) volHeaders.push(grid[0][c] ? grid[0][c].trim() : '');
@@ -582,13 +577,14 @@
       m = t.match(/(\d{2,4})[\/.\-](\d{1,2})[\/.\-](\d{1,2})/);
       return m ? `${+m[1] < 1000 ? +m[1] + 1911 : m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}` : '';
     }
-    async function pfJson(url, ms) {
-      const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), ms);
-      try { const r = await fetch(url, { signal: ctl.signal, cache: 'no-store' }); if (!r.ok) throw new Error(r.status); return await r.json(); } finally { clearTimeout(timer); }
-    }
     async function loadDisposal() {
-      let items = [], notices = [], src = {};
-      try { const j = await pfJson(BACKEND_API_URL + '?action=disposal&_t=' + Date.now(), 20000); if (j && Array.isArray(j.items)) { items = j.items; notices = j.notices || []; src = j.sources || {}; } } catch (e) {}
+      await SP.load({ key: 'disposal', label: '處置公告', url: BACKEND_API_URL + '?action=disposal', quiet: true, timeout: 20000, retries: 1, maxAge: pfForce ? 0 : 5 * 60e3,
+        check: t => { const j = JSON.parse(t); if (!j || !Array.isArray(j.items)) throw new Error('格式不正確');
+          if (!j.items.length && !Object.values(j.sources || {}).some(v => String(v).indexOf('ok') === 0)) throw new Error('公告來源暫時無法取得'); },
+        onData: t => { pfUseDisposal(JSON.parse(t)); if (dataLoaded) pfAfterStocks(); } });
+    }
+    function pfUseDisposal(j) {
+      const items = j.items || [], notices = j.notices || [];
       // 櫃買 OpenAPI 不允許瀏覽器跨網域讀取（CORS）→ 只用後端資料，不在瀏覽器直連
       const today = pfToday(), map = {};
       const byCode = {};
@@ -705,7 +701,7 @@
         <div class="bg-slate-100 dark:bg-slate-950 p-3 rounded-2xl border border-slate-200 dark:border-slate-800 min-w-0">
           <span class="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 block mb-1">${label}</span>
           <div class="text-base sm:text-lg font-black font-mono truncate">${value}</div>
-          <div class="text-[10px] text-slate-400 truncate">${sub}</div>
+          <div class="text-[10px] text-slate-400 break-words">${sub}</div>
         </div>`;
 
       document.getElementById('summaryTiles').innerHTML = !dataLoaded ? '' : [
@@ -874,13 +870,13 @@
         <div class="bg-slate-100 dark:bg-slate-950 p-2.5 rounded-2xl min-w-0">
           <span class="text-[10px] text-slate-500 dark:text-slate-400 block mb-0.5">${label}</span>
           <span class="text-sm sm:text-base font-black font-mono block truncate">${val}</span>
-          ${sub ? `<span class="text-[9px] text-slate-400 font-mono block truncate">${sub}</span>` : ''}
+          ${sub ? `<span class="text-[9px] text-slate-400 font-mono block break-words">${sub}</span>` : ''}
         </div>`;
       const wtile = (label, val, sub) => `
         <div class="bg-white dark:bg-slate-900 rounded-xl p-2 border border-slate-200 dark:border-slate-800 min-w-0">
           <span class="text-[10px] text-slate-500 dark:text-slate-400 block">${label}</span>
           <span class="text-sm font-black font-mono block truncate">${val}</span>
-          ${sub ? `<span class="text-[9px] text-slate-400 font-mono block truncate">${sub}</span>` : ''}
+          ${sub ? `<span class="text-[9px] text-slate-400 font-mono block break-words">${sub}</span>` : ''}
         </div>`;
 
       // 高點追蹤
@@ -936,7 +932,7 @@
         const color = s.cumPct >= 0 ? '#ef4444' : '#22c55e';
         priceSvg = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-28 overflow-visible">
           <polyline points="${pts.map((x, i) => `${xs(i)},${ys(x.p)}`).join(' ')}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round"/>
-          ${pts.map((x, i) => `<circle cx="${xs(i)}" cy="${ys(x.p)}" r="3" fill="${color}"/><text x="${xs(i)}" y="${ys(x.p) - 6}" text-anchor="middle" font-size="8" font-family="monospace" fill="#94a3b8">${x.p >= 100 ? Math.round(x.p) : x.p.toFixed(1)}</text>`).join('')}
+          ${pts.map((x, i) => `<circle cx="${xs(i)}" cy="${ys(x.p)}" r="3" fill="${color}"/><text x="${xs(i)}" y="${ys(x.p) - 6}" text-anchor="middle" font-size="8" font-family="inherit" fill="#94a3b8">${x.p >= 100 ? Math.round(x.p) : x.p.toFixed(1)}</text>`).join('')}
         </svg>
         <div class="flex justify-between text-[9px] text-slate-400 font-mono px-1"><span>${escHtml(pts[0].date || '')}</span><span class="text-brand-500 font-bold">${escHtml(pts[pts.length - 1].date || '')}</span></div>`;
       }
@@ -1023,22 +1019,28 @@
       if (localStorage.getItem('sectorpulse_user')) localStorage.setItem('sectorpulse_user', JSON.stringify(currentUser));
       else if (sessionStorage.getItem('sectorpulse_user')) sessionStorage.setItem('sectorpulse_user', JSON.stringify(currentUser));
 
-      const info = document.getElementById('watchCountInfo');
-      info.innerHTML = '<span class="text-brand-500 font-bold"><i class="fa-solid fa-cloud-arrow-up"></i> 同步關注清單中...</span>';
-      fetch(BACKEND_API_URL, {
-        method: 'POST',
-        body: JSON.stringify({ action: 'updateWatchlist', email: currentUser.email, watchlist: userWatchlist })
-      })
-        .then(res => res.json())
-        .then(() => { info.innerHTML = '<span class="text-emerald-500 font-bold"><i class="fa-solid fa-check-circle"></i> 已同步關注清單</span>'; })
-        .catch(() => { info.innerHTML = '<span class="text-rose-500 font-bold"><i class="fa-solid fa-circle-exclamation"></i> 同步失敗（已保留於本機）</span>'; })
-        .finally(() => setTimeout(renderWatchCards, 1500));
+      SP.syncWatch({ ...watchSyncCfg(), list: userWatchlist });
     }
-
-
-
-
-
+    let watchMsgTimer = null;
+    function watchSyncCfg() {
+      return {
+        url: BACKEND_API_URL, user: currentUser,
+        onState: (state, message) => {
+          const info = document.getElementById('watchCountInfo');
+          if (!info) return;
+          const V = {
+            saving: ['text-brand-500', 'fa-cloud-arrow-up', '同步關注清單中...'],
+            saved: ['text-emerald-500', 'fa-check-circle', '已同步關注清單'],
+            auth: ['text-amber-600 dark:text-amber-400', 'fa-circle-exclamation', '已存在這台裝置，重新登入後同步'],
+            error: ['text-rose-500', 'fa-circle-exclamation', `尚未同步（${message || '連線失敗'}），已存在這台裝置，稍後自動補送`]
+          }[state];
+          info.innerHTML = `<span class="${V[0]} font-bold"><i class="fa-solid ${V[1]}"></i> ${escHtml(V[2])}</span>`;
+          if (state === 'auth') SP.authBar(logout);
+          clearTimeout(watchMsgTimer);
+          if (state !== 'saving') watchMsgTimer = setTimeout(renderWatchCards, state === 'saved' ? 1500 : 5000);
+        }
+      };
+    }
 
     // =====================================================================
     // 💡 投資日誌（個人化分頁）
@@ -1071,8 +1073,7 @@
       else if (tab === 'notes') renderPzNotes();
     }
 
-    async function journalPost(body, timeoutMs) {
-      const ctl = new AbortController();
+    async function journalPost(body, timeoutMs, ctl = new AbortController()) {
       const limit = timeoutMs || 30000;
       const timer = setTimeout(() => ctl.abort(), limit);
       try {
@@ -1085,6 +1086,7 @@
           throw new Error('HTTP ' + res.status + '：' + (plain.slice(0, 160) || '非 JSON 回應'));
         }
       } catch (e) {
+        if (ctl.cancelled) throw new Error('已取消讀取');
         if (e && e.name === 'AbortError') throw new Error('後端超過 ' + Math.round(limit / 1000) + ' 秒沒有回應');
         throw e;
       } finally { clearTimeout(timer); }
@@ -1123,17 +1125,35 @@
         journalState = { ...journalState, loaded: true, error: { code: 'NOTOKEN' } };
         renderJournal(); return;
       }
+      if (journalState.loading) return;
       journalState.loading = true;
-      if (!journalState.data) box.innerHTML = jnCard(`<div class="py-12 text-center text-xs text-slate-400"><i class="fa-solid fa-spinner fa-spin mr-1"></i>正在讀取你的投資日誌...<div class="mt-2 text-[10px]">${refresh ? '重新讀取試算表中，日誌含即時股價公式，約需 20–60 秒' : '若快取已過期，需重新讀取試算表（約 20–60 秒）'}</div></div>`);
+const ctl = journalState.ctl = new AbortController(), t0 = Date.now();
+      const tick = () => {
+        const s = Math.round((Date.now() - t0) / 1000), txt = document.getElementById('jnWaitText'), bar = document.getElementById('jnWaitBar');
+        if (txt) txt.textContent = `${refresh ? '重新讀取試算表' : '讀取投資日誌'}　已 ${s} 秒` + (s < 8 ? '' : s < 60 ? '，日誌含即時股價公式，通常 20–60 秒' : '，後端比平常慢，可以取消後再試');
+        if (bar) bar.style.width = Math.min(96, 100 * (1 - Math.exp(-s / 25))) + '%';
+      };
+      const wait = `<div class="space-y-2"><div class="flex items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400"><span id="jnWaitText">讀取投資日誌</span><button onclick="cancelJournal()" class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 font-bold">取消</button></div><div class="h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden"><div id="jnWaitBar" class="h-full rounded-full bg-brand-500 transition-all duration-1000" style="width:2%"></div></div></div>`;
+      if (!journalState.data) box.innerHTML = jnCard(`<div class="py-6 max-w-md mx-auto">${wait}</div>`) + jnSkeleton();
+      else { const old = document.getElementById('jnWait'); if (old) old.remove(); box.insertAdjacentHTML('afterbegin', `<div id="jnWait" class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3">${wait}</div>`); }
+      tick(); const timer = setInterval(tick, 1000);
       try {
-        const r = await journalPost({ action: 'getJournal', email: currentUser.email, token: currentUser.token, refresh: !!refresh }, 150000);
+        const r = await journalPost({ action: 'getJournal', email: currentUser.email, token: currentUser.token, refresh: !!refresh }, 150000, ctl);
         if (r && r.success && r.journal) { journalState.data = r.journal; journalState.error = null; }
-        else journalState.error = { code: (r && r.code) || 'ERR', message: (r && r.message) || '讀取失敗' };
+        else { journalState.error = { code: (r && r.code) || 'ERR', message: (r && r.message) || '讀取失敗' }; if (journalState.data) pzToast('日誌更新失敗，先顯示上次讀取的內容', true); }
       } catch (e) {
-        journalState.error = { code: 'NET', message: '連線失敗：' + ((e && e.message) || '網路異常') };
+        journalState.error = { code: ctl.cancelled ? 'CANCEL' : 'NET', message: ctl.cancelled ? '已取消讀取' : '連線失敗：' + ((e && e.message) || '網路異常') };
+        if (journalState.data) pzToast(ctl.cancelled ? '已取消，保留上次內容' : '日誌更新失敗，先顯示上次讀取的內容', !ctl.cancelled);
       }
+      clearInterval(timer);
       journalState.loading = false; journalState.loaded = true;
       renderJournal();
+    }
+
+    function cancelJournal() { const c = journalState.ctl; if (c) { c.cancelled = true; c.abort(); } }
+    function jnSkeleton() {
+      const b = 'rounded-2xl bg-slate-200/70 dark:bg-slate-800/60 animate-pulse';
+      return `<div aria-hidden="true" class="space-y-4"><div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${`<div class="h-20 ${b}"></div>`.repeat(4)}</div><div class="grid grid-cols-1 lg:grid-cols-2 gap-3">${`<div class="h-56 ${b}"></div>`.repeat(4)}</div></div>`;
     }
 
     async function linkJournal() {
@@ -1230,7 +1250,7 @@
         <div class="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-2.5 sm:p-3 min-w-0">
           <div class="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400">${label}</div>
           <div class="text-base sm:text-lg font-black font-mono truncate ${cls}">${val}</div>
-          ${sub ? `<div class="text-[10px] font-mono truncate">${sub}</div>` : ''}
+          ${sub ? `<div class="text-[10px] font-mono break-words">${sub}</div>` : ''}
         </div>`;
 
       const cur = hist.length ? hist[hist.length - 1] : null;
@@ -1656,7 +1676,7 @@
       const n = dates.length;
       const x = i => padL + (n <= 1 ? 0 : i / (n - 1)) * (W - padL - padR);
       const y = v => padT + (1 - (v - lo) / (hi - lo || 1)) * (Hh - padT - padB);
-      let g = ticks.map(t => `<line x1="${padL}" x2="${W - padR}" y1="${y(t)}" y2="${y(t)}" stroke="currentColor" stroke-opacity="${t === 0 && (pctMode || opts.zero) ? 0.35 : 0.1}"/><text x="${padL - 5}" y="${y(t) + 3}" text-anchor="end" font-size="9" fill="currentColor" fill-opacity="0.75" font-family="ui-monospace,monospace">${axisLabel(t, pctMode)}</text>`).join('');
+      let g = ticks.map(t => `<line x1="${padL}" x2="${W - padR}" y1="${y(t)}" y2="${y(t)}" stroke="currentColor" stroke-opacity="${t === 0 && (pctMode || opts.zero) ? 0.35 : 0.1}"/><text x="${padL - 5}" y="${y(t) + 3}" text-anchor="end" font-size="9" fill="currentColor" fill-opacity="0.75" font-family="inherit">${axisLabel(t, pctMode)}</text>`).join('');
       const bc = opts.bandColors || ['#ef4444', '#22c55e'];
       if (opts.band) {
         if (opts.gradient) g += `<defs><linearGradient id="${id}_gp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${bc[0]}" stop-opacity="0.22"/><stop offset="1" stop-color="${bc[0]}" stop-opacity="0.02"/></linearGradient><linearGradient id="${id}_gn" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${bc[1]}" stop-opacity="0.22"/><stop offset="1" stop-color="${bc[1]}" stop-opacity="0.02"/></linearGradient></defs>`;
@@ -1678,12 +1698,12 @@
           const tw = [...(lab[0] + ' ' + lab[1])].reduce((w, ch) => w + (/[\u3000-\u9fff\uff00-\uffef]/.test(ch) ? 10.5 : 6.4), 0) + 16;
           g += `<path d="M${xa - 7},${ya} H${xa - 3} V${yb} H${xa - 7}" fill="none" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.2"/>`;
           g += `<rect x="${xa - 12 - tw}" y="${ym - 10}" width="${tw}" height="20" rx="6" class="fill-white dark:fill-slate-900" stroke="currentColor" stroke-opacity="0.25"/>`;
-          g += `<text x="${xa - 12 - tw / 2}" y="${ym + 3.5}" text-anchor="middle" font-size="10" font-family="ui-monospace,monospace"><tspan class="fill-slate-500 dark:fill-slate-400">${lab[0]} </tspan><tspan font-weight="700" fill="${numCol}">${lab[1]}</tspan></text>`;
+          g += `<text x="${xa - 12 - tw / 2}" y="${ym + 3.5}" text-anchor="middle" font-size="10" font-family="inherit"><tspan class="fill-slate-500 dark:fill-slate-400">${lab[0]} </tspan><tspan font-weight="700" fill="${numCol}">${lab[1]}</tspan></text>`;
         }
       }
       if (opts.dots) g += series.map((s, k) => `<circle class="jc-dot" data-k="${k}" r="3.5" fill="${s.color}" stroke="#fff" stroke-width="1.5" visibility="hidden"/>`).join('');
       const li = [0, Math.floor((n - 1) / 2), n - 1].filter((v, i, a) => a.indexOf(v) === i);
-      g += li.map((i, k) => `<text x="${x(i)}" y="${Hh - 4}" text-anchor="${k === 0 ? 'start' : (i === n - 1 ? 'end' : 'middle')}" font-size="9" fill="currentColor" fill-opacity="0.75" font-family="ui-monospace,monospace">${dates[i].slice(5).replace('-', '/')}</text>`).join('');
+      g += li.map((i, k) => `<text x="${x(i)}" y="${Hh - 4}" text-anchor="${k === 0 ? 'start' : (i === n - 1 ? 'end' : 'middle')}" font-size="9" fill="currentColor" fill-opacity="0.75" font-family="inherit">${dates[i].slice(5).replace('-', '/')}</text>`).join('');
       g += `<line class="jc-cross" x1="0" x2="0" y1="${padT}" y2="${Hh - padB}" stroke="currentColor" stroke-opacity="0.4" stroke-dasharray="2 2" visibility="hidden"/>`;
       g += `<rect x="${padL}" y="${padT}" width="${W - padL - padR}" height="${Hh - padT - padB}" fill="transparent"/>`;
       el.innerHTML = `<svg width="${W}" height="${Hh}" class="block text-slate-500 dark:text-slate-400">${g}</svg><div class="jc-tip hidden absolute top-1 z-10 pointer-events-none bg-slate-900/95 text-slate-100 text-[10px] font-mono rounded-lg px-2 py-1.5 shadow-xl border border-slate-700 whitespace-nowrap"></div>`;
@@ -1730,14 +1750,14 @@
       const n = dates.length, slot = (W - padL - padR) / n, bw = Math.max(slot - (slot > 5 ? 2 : 0.5), 1);
       const x = i => padL + i * slot + slot / 2;
       const y = v => padT + (1 - (v - lo) / (hi - lo || 1)) * (Hh - padT - padB);
-      let g = ticks.map(t => `<line x1="${padL}" x2="${W - padR}" y1="${y(t)}" y2="${y(t)}" stroke="currentColor" stroke-opacity="${t === 0 ? 0.35 : 0.1}"/><text x="${padL - 5}" y="${y(t) + 3}" text-anchor="end" font-size="9" fill="currentColor" fill-opacity="0.75" font-family="ui-monospace,monospace">${axisLabel(t)}</text>`).join('');
+      let g = ticks.map(t => `<line x1="${padL}" x2="${W - padR}" y1="${y(t)}" y2="${y(t)}" stroke="currentColor" stroke-opacity="${t === 0 ? 0.35 : 0.1}"/><text x="${padL - 5}" y="${y(t) + 3}" text-anchor="end" font-size="9" fill="currentColor" fill-opacity="0.75" font-family="inherit">${axisLabel(t)}</text>`).join('');
       values.forEach((v, i) => {
         if (v === null || isNaN(v)) return;
         const y0 = y(0), y1 = y(v);
         g += `<rect x="${(x(i) - bw / 2).toFixed(1)}" y="${Math.min(y0, y1).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(Math.abs(y1 - y0), 0.5).toFixed(1)}" fill="${v >= 0 ? '#ef4444' : '#22c55e'}" fill-opacity="0.8" rx="${bw > 4 ? 1.5 : 0}"/>`;
       });
       const li = [0, Math.floor((n - 1) / 2), n - 1].filter((v, i, a) => a.indexOf(v) === i);
-      g += li.map((i, k) => `<text x="${x(i)}" y="${Hh - 4}" text-anchor="${k === 0 ? 'start' : (i === n - 1 ? 'end' : 'middle')}" font-size="9" fill="currentColor" fill-opacity="0.75" font-family="ui-monospace,monospace">${dates[i].slice(5).replace('-', '/')}</text>`).join('');
+      g += li.map((i, k) => `<text x="${x(i)}" y="${Hh - 4}" text-anchor="${k === 0 ? 'start' : (i === n - 1 ? 'end' : 'middle')}" font-size="9" fill="currentColor" fill-opacity="0.75" font-family="inherit">${dates[i].slice(5).replace('-', '/')}</text>`).join('');
       g += `<line class="jc-cross" x1="0" x2="0" y1="${padT}" y2="${Hh - padB}" stroke="currentColor" stroke-opacity="0.4" stroke-dasharray="2 2" visibility="hidden"/>`;
       el.innerHTML = `<svg width="${W}" height="${Hh}" class="block text-slate-500 dark:text-slate-400">${g}</svg><div class="jc-tip hidden absolute top-1 z-10 pointer-events-none bg-slate-900/95 text-slate-100 text-[10px] font-mono rounded-lg px-2 py-1.5 shadow-xl border border-slate-700 whitespace-nowrap"></div>`;
       attachHover(el, n, x, i => `<div class="font-bold text-slate-300 mb-0.5">${dates[i]}</div><div>當日損益 <b class="${values[i] >= 0 ? 'text-red-400' : 'text-green-400'}">${fmt(values[i])}</b></div>`, padL, W - padR);
@@ -1791,7 +1811,7 @@
       el.innerHTML = `<div class="flex flex-col sm:flex-row items-center gap-3">
         <svg width="148" height="148" viewBox="0 0 148 148" class="shrink-0">${arcs}
           <text x="${C}" y="${C - 4}" text-anchor="middle" font-size="9" class="fill-slate-500 dark:fill-slate-400">${opts.centerLabel || '總現值'}</text>
-          <text x="${C}" y="${C + 10}" text-anchor="middle" font-size="12" font-weight="800" font-family="ui-monospace,monospace" class="${opts.centerVal !== undefined && opts.signedCol ? (opts.centerVal >= 0 ? 'fill-red-500' : 'fill-green-500') : 'fill-slate-900 dark:fill-slate-100'}">${opts.centerVal !== undefined ? (opts.signedCol && opts.centerVal > 0 ? '+' : '') + axisLabel(opts.centerVal) : axisLabel(total)}</text></svg>
+          <text x="${C}" y="${C + 10}" text-anchor="middle" font-size="12" font-weight="800" font-family="inherit" class="${opts.centerVal !== undefined && opts.signedCol ? (opts.centerVal >= 0 ? 'fill-red-500' : 'fill-green-500') : 'fill-slate-900 dark:fill-slate-100'}">${opts.centerVal !== undefined ? (opts.signedCol && opts.centerVal > 0 ? '+' : '') + axisLabel(opts.centerVal) : axisLabel(total)}</text></svg>
         <div class="flex-1 w-full space-y-1">
           <div class="${opts.split ? 'flex' : 'hidden'} items-center gap-2 text-[10px] text-slate-500 dark:text-slate-400 mb-1">
             <span>個股 ${(100 - etfV / total * 100).toFixed(1)}%</span>
@@ -2214,8 +2234,8 @@
       const y = v => padT + (1 - (v - lo) / (hi - lo || 1)) * pxH;
       const vy0 = padT + pxH + gap + volH, vy = v => vy0 - v / vMax * volH;
       const up = b => b.close > b.open || (b.close === b.open && b.prev !== null && b.close >= b.prev);
-      let g = ticks.map(t => `<line x1="${padL}" x2="${W - padR}" y1="${y(t)}" y2="${y(t)}" stroke="currentColor" stroke-opacity="0.1"/><text x="${padL - 5}" y="${y(t) + 3}" text-anchor="end" font-size="9" fill="currentColor" fill-opacity="0.75" font-family="ui-monospace,monospace">${t.toLocaleString('en-US')}</text>`).join('');
-      g += `<line x1="${padL}" x2="${W - padR}" y1="${vy0}" y2="${vy0}" stroke="currentColor" stroke-opacity="0.2"/><text x="${padL - 5}" y="${vy(vMax) + 8}" text-anchor="end" font-size="9" fill="currentColor" fill-opacity="0.6" font-family="ui-monospace,monospace">${axisLabel(vMax)}</text>`;
+      let g = ticks.map(t => `<line x1="${padL}" x2="${W - padR}" y1="${y(t)}" y2="${y(t)}" stroke="currentColor" stroke-opacity="0.1"/><text x="${padL - 5}" y="${y(t) + 3}" text-anchor="end" font-size="9" fill="currentColor" fill-opacity="0.75" font-family="inherit">${t.toLocaleString('en-US')}</text>`).join('');
+      g += `<line x1="${padL}" x2="${W - padR}" y1="${vy0}" y2="${vy0}" stroke="currentColor" stroke-opacity="0.2"/><text x="${padL - 5}" y="${vy(vMax) + 8}" text-anchor="end" font-size="9" fill="currentColor" fill-opacity="0.6" font-family="inherit">${axisLabel(vMax)}</text>`;
       B.forEach((b, i) => {
         const c = up(b) ? '#ef4444' : '#22c55e', cx = x(i).toFixed(1);
         const yo = y(b.open), yc = y(b.close), top = Math.min(yo, yc), h = Math.max(Math.abs(yc - yo), 1);
@@ -2226,7 +2246,7 @@
       const line = (arr, col) => { const pts = arr.map((v, i) => v === null ? null : `${x(i).toFixed(1)},${y(v).toFixed(1)}`).filter(Boolean); return pts.length > 1 ? `<polyline points="${pts.join(' ')}" fill="none" stroke="${col}" stroke-width="1.3"/>` : ''; };
       g += line(ma5, '#f59e0b') + line(ma20, '#c026d3');
       const li = [0, Math.floor((n - 1) / 2), n - 1].filter((v, i, a) => a.indexOf(v) === i);
-      g += li.map((i, k) => `<text x="${x(i)}" y="${Hh - 4}" text-anchor="${k === 0 ? 'start' : (i === n - 1 ? 'end' : 'middle')}" font-size="9" fill="currentColor" fill-opacity="0.75" font-family="ui-monospace,monospace">${B[i].date.slice(5).replace('-', '/')}</text>`).join('');
+      g += li.map((i, k) => `<text x="${x(i)}" y="${Hh - 4}" text-anchor="${k === 0 ? 'start' : (i === n - 1 ? 'end' : 'middle')}" font-size="9" fill="currentColor" fill-opacity="0.75" font-family="inherit">${B[i].date.slice(5).replace('-', '/')}</text>`).join('');
       g += `<line class="jc-cross" x1="0" x2="0" y1="${padT}" y2="${vy0}" stroke="currentColor" stroke-opacity="0.4" stroke-dasharray="2 2" visibility="hidden"/>`;
       g += `<rect x="${padL}" y="${padT}" width="${W - padL - padR}" height="${vy0 - padT}" fill="transparent"/>`;
       el.innerHTML = `<svg width="${W}" height="${Hh}" class="block text-slate-500 dark:text-slate-400">${g}</svg><div class="jc-tip hidden absolute top-1 z-10 pointer-events-none bg-slate-900/95 text-slate-100 text-[10px] font-mono rounded-lg px-2 py-1.5 shadow-xl border border-slate-700 whitespace-nowrap"></div>`;
@@ -2859,7 +2879,7 @@
       const unlisted = open.filter(h => !h.listed);
       const f = pzEditTrade || { side: '買進', date: pfToday() };
       const showForm = journalState.manualForm || !!pzEditTrade || !pzState.trades.length;
-      const tile = (l, v, sub, cls = '') => `<div class="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-2.5 sm:p-3 min-w-0"><div class="text-[10px] sm:text-[11px] text-slate-500">${l}</div><div class="text-sm sm:text-lg font-black font-mono truncate ${cls}">${v}</div>${sub ? `<div class="text-[10px] text-slate-400 truncate">${sub}</div>` : ''}</div>`;
+      const tile = (l, v, sub, cls = '') => `<div class="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-2.5 sm:p-3 min-w-0"><div class="text-[10px] sm:text-[11px] text-slate-500">${l}</div><div class="text-sm sm:text-lg font-black font-mono truncate ${cls}">${v}</div>${sub ? `<div class="text-[10px] text-slate-400 break-words">${sub}</div>` : ''}</div>`;
       box.innerHTML = pzCodeDatalist() + pzCard(`
         <div class="flex flex-wrap items-start justify-between gap-2">
           <div>

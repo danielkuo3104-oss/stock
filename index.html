@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="zh-TW" class="dark">
 <head>
-  <link rel="icon" href="/icon.png" type="image/png">
-  <link rel="apple-touch-icon" href="/icon.png">
+  <link rel="icon" href="/assets/icon-64.png" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/icon-180.png">
   <meta name="apple-mobile-web-app-title" content="股市助手">
   <meta name="application-name" content="股市助手">
 
@@ -11,28 +11,13 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>股市助手 SectorPulse - 族群趨勢觀察系統</title>
 
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="assets/fa/css/all.min.css">
+  <link rel="stylesheet" href="assets/app.css">
+  <script src="assets/net.js"></script>
 
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            brand: { 500: '#3b82f6', 600: '#2563eb' },
-            stockRed: '#ef4444',
-            stockGreen: '#22c55e',
-            limitUp: '#dc2626',
-            limitDown: '#16a34a'
-          }
-        }
-      }
-    }
-  </script>
   <style>
     @keyframes marquee {
       0% { transform: translateX(100%); }
@@ -630,7 +615,7 @@
 
       <div class="flex border-b border-slate-200 dark:border-slate-800 mb-6 text-xs sm:text-sm">
         <button id="tabLogin" onclick="switchAuthTab('login')" class="flex-1 pb-3 text-center font-bold text-brand-500 border-b-2 border-brand-500">會員登入</button>
-        <button id="tabRegisterSub" onclick="switchAuthTab('regSub')" class="flex-1 pb-3 text-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 whitespace-nowrap">已訂閱開通</button>
+        <button id="tabRegisterSub" onclick="switchAuthTab('regSub')" class="flex-1 pb-3 text-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 whitespace-nowrap">開通／重設密碼</button>
         <button id="tabRegisterNew" onclick="switchAuthTab('regNew')" class="flex-1 pb-3 text-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">全新註冊</button>
       </div>
 
@@ -668,19 +653,15 @@
 
       <form id="formRegSub" onsubmit="handleRegSub(event)" class="space-y-4 hidden">
         <div>
-          <label class="block text-[11px] sm:text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">訂閱時登記名稱 (模糊搜尋)</label>
-          <div class="flex space-x-2">
-            <input type="text" id="subSearchName" class="flex-1 w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-900 dark:text-white" placeholder="例如：郭、daniel...">
-            <button type="button" onclick="searchSubscribers()" class="px-3 sm:px-4 py-2 bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-xl text-xs font-semibold whitespace-nowrap">搜尋</button>
-          </div>
-          <select id="subNameSelect" class="w-full mt-2 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white hidden"></select>
+          <label for="subSearchName" class="block text-[11px] sm:text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">訂閱時登記的名稱</label>
+          <input type="text" id="subSearchName" required autocomplete="name" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-4 py-2.5 text-sm text-slate-900 dark:text-white" placeholder="需與登記時完全相同">
         </div>
         <div>
           <label class="block text-[11px] sm:text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">驗證電子信箱 (須與訂閱時一致)</label>
           <input type="email" id="subEmail" required class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-4 py-2.5 text-sm text-slate-900 dark:text-white" placeholder="驗證電子郵件">
         </div>
         <div>
-          <label class="block text-[11px] sm:text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">設定登入密碼 (寫入試算表)</label>
+          <label class="block text-[11px] sm:text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">設定新密碼</label>
           <div class="relative">
             <input type="password" id="subPass" required class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-4 py-2.5 text-sm text-slate-900 dark:text-white pr-10" placeholder="設定至少 6 位數密碼">
             <button type="button" onclick="togglePassVisibility('subPass')" class="absolute right-3 top-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-sm">
@@ -688,8 +669,12 @@
             </button>
           </div>
         </div>
+        <div id="subCodeBox" class="hidden">
+          <label for="subCode" class="block text-[11px] sm:text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">信箱收到的 6 位數驗證碼</label>
+          <input type="text" id="subCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-4 py-2.5 text-lg tracking-[0.4em] font-bold text-center text-slate-900 dark:text-white" placeholder="------">
+        </div>
         <button type="submit" id="btnSubSubmit" class="w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-xl transition text-sm">
-          驗證並開通帳號
+          寄送驗證碼
         </button>
       </form>
 
@@ -749,7 +734,7 @@
   <div id="refreshToast" class="fixed left-1/2 -translate-x-1/2 bottom-5 z-[70] max-w-[92vw] px-3.5 py-2 rounded-xl bg-slate-900/95 text-slate-100 text-[11px] shadow-2xl border border-slate-700 transition-all duration-300 opacity-0 translate-y-4 pointer-events-none"></div>
 
   <!-- 系統免責宣告 Toast -->
-  <div id="toastDisclaimer" class="fixed bottom-5 right-5 z-40 max-w-[90vw] sm:max-w-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 p-4 rounded-2xl shadow-2xl flex items-start space-x-3 transition transform translate-y-28 opacity-0">
+  <div id="toastDisclaimer" class="fixed bottom-5 right-5 z-40 max-w-[90vw] sm:max-w-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 p-4 rounded-2xl shadow-2xl flex items-start space-x-3 transition transform translate-y-28 opacity-0 pointer-events-none">
     <i class="fa-solid fa-circle-exclamation text-brand-500 text-lg mt-0.5"></i>
     <div class="flex-1 text-xs text-slate-600 dark:text-slate-300">
       <h4 class="font-bold text-slate-900 dark:text-slate-100 mb-1">系統免責聲明與盤面狀態</h4>
@@ -765,8 +750,14 @@
 
   <!-- 主頁內容區 -->
   <div id="mainApp" class="flex-1 flex flex-col hidden w-full">
+    <nav class="sp-tabbar" aria-label="主要分頁">
+          <a href="javascript:void(0)" onclick="navigateTo('home')" id="navHomeMobile" class="text-brand-500 font-bold flex items-center space-x-1.5"><i class="fa-solid fa-house"></i><span>首頁</span></a>
+          <a href="javascript:void(0)" onclick="navigateTo('sector')" id="navSectorMobile" class="pro-only text-slate-600 dark:text-slate-400 hover:text-brand-500 transition flex items-center space-x-1.5"><i class="fa-solid fa-layer-group"></i><span>族群</span></a>
+          <a href="javascript:void(0)" onclick="goPersonalPage()" id="navUserCenterMobile" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition flex items-center space-x-1.5"><i class="fa-solid fa-user-gear"></i><span>個人化</span></a>
+          <a href="javascript:void(0)" onclick="openContactModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition flex items-center"><i class="fa-regular fa-envelope"></i><span>聯絡</span></a>
+        </nav>
     <div class="sticky top-0 z-40 w-full shadow-sm">
-      <header id="mainHeader" class="bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-3 sm:px-8 py-3 w-full">
+      <header id="mainHeader" class="bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-3 sm:px-4 lg:px-8 py-3 w-full">
         <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-y-3">
           <div class="flex items-center space-x-2 sm:space-x-3">
             <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl sm:rounded-2xl bg-gradient-to-tr from-brand-600 to-indigo-500 flex items-center justify-center shadow-lg shadow-brand-500/20 shrink-0">
@@ -781,17 +772,17 @@
             </div>
           </div>
 
-          <nav class="hidden md:flex items-center space-x-6 text-sm">
+          <nav class="hidden md:flex items-center space-x-4 lg:space-x-5 text-sm">
             <a href="javascript:void(0)" onclick="navigateTo('home')" id="navHome" class="text-brand-500 font-bold flex items-center space-x-1.5"><i class="fa-solid fa-house text-xs"></i><span>首頁</span></a>
             <a href="javascript:void(0)" onclick="navigateTo('sector')" id="navSector" data-pro="1" class="pro-only text-slate-600 dark:text-slate-400 hover:text-brand-500 transition flex items-center space-x-1.5"><i class="fa-solid fa-layer-group text-xs"></i><span>族群選股</span></a>
             <a href="javascript:void(0)" onclick="goPersonalPage()" id="navUserCenter" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition flex items-center space-x-1.5"><i class="fa-solid fa-user-gear text-xs"></i><span>個人化</span></a>
-            <a href="javascript:void(0)" onclick="openContactModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition flex items-center space-x-1.5"><i class="fa-regular fa-envelope text-xs"></i><span>聯絡管理員</span></a>
+            <a href="javascript:void(0)" onclick="openContactModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition hidden lg:flex items-center space-x-1.5" title="聯絡管理員" aria-label="聯絡管理員"><i class="fa-regular fa-envelope text-xs"></i><span class="hidden xl:inline">聯絡管理員</span></a>
           </nav>
 
-          <div class="flex items-center space-x-1.5 sm:space-x-3 shrink-0 whitespace-nowrap">
+          <div class="flex items-center space-x-1.5 sm:space-x-2 shrink-0 whitespace-nowrap">
             <button id="btnAdminConsole" onclick="openAdminPanel()" class="px-2 py-1.5 sm:px-2.5 sm:py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white transition text-[10px] sm:text-xs font-bold items-center space-x-1 hidden">
               <i class="fa-solid fa-terminal"></i>
-              <span class="hidden sm:inline">控制台</span>
+              <span class="hidden xl:inline">控制台</span>
             </button>
             <button onclick="handleRefresh()" class="p-1.5 sm:p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-brand-500 transition text-[10px] sm:text-xs" title="全部刷新（即時報價＋所有試算表）">
               <i id="refreshIcon" class="fa-solid fa-rotate-right"></i>
@@ -801,7 +792,7 @@
             </button>
             <button onclick="toggleLargeFont()" id="btnLargeFont" class="px-2 py-1.5 sm:px-2.5 sm:py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-brand-500 transition text-[10px] sm:text-xs font-bold flex items-center space-x-1 border border-transparent">
               <i class="fa-solid fa-text-height"></i>
-              <span id="largeFontText" class="hidden sm:inline">大字</span>
+              <span id="largeFontText" class="hidden xl:inline">大字</span>
             </button>
             <span id="userBadge" class="text-[10px] sm:text-xs px-2 py-1 sm:px-3 sm:py-1.5 rounded-full font-medium transition whitespace-nowrap"></span>
             <button onclick="logout()" class="text-[10px] sm:text-xs bg-slate-100 dark:bg-slate-800 hover:bg-red-500/20 hover:text-red-500 text-slate-500 px-2 py-1.5 sm:px-3 sm:py-1.5 rounded-lg transition border border-slate-200 dark:border-slate-700" title="登出系統">
@@ -810,12 +801,6 @@
           </div>
         </div>
 
-        <div class="flex md:hidden items-center justify-center gap-8 mt-3 pt-3 border-t border-slate-200 dark:border-slate-800 text-xs w-full">
-          <a href="javascript:void(0)" onclick="navigateTo('home')" id="navHomeMobile" class="text-brand-500 font-bold flex items-center space-x-1.5"><i class="fa-solid fa-house"></i><span>首頁</span></a>
-          <a href="javascript:void(0)" onclick="navigateTo('sector')" id="navSectorMobile" class="pro-only text-slate-600 dark:text-slate-400 hover:text-brand-500 transition flex items-center space-x-1.5"><i class="fa-solid fa-layer-group"></i><span>族群選股</span></a>
-          <a href="javascript:void(0)" onclick="goPersonalPage()" id="navUserCenterMobile" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition flex items-center space-x-1.5"><i class="fa-solid fa-user-gear"></i><span>個人化</span></a>
-          <a href="javascript:void(0)" onclick="openContactModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition flex items-center"><i class="fa-regular fa-envelope text-lg"></i></a>
-        </div>
       </header>
 
       <!-- 加權縮小置頂條 -->
@@ -877,7 +862,7 @@
             </div>
 
             <div class="flex flex-col sm:flex-row sm:items-baseline sm:space-x-2">
-              <span id="marketIndex" class="market-val text-xl sm:text-2xl font-black">--</span>
+              <span id="marketIndex" class="market-val text-3xl sm:text-4xl font-black tracking-tight">--</span>
               <div class="flex items-baseline space-x-1.5 mt-1 sm:mt-0">
                 <span id="marketChange" class="text-sm sm:text-base font-bold">--</span>
                 <span id="marketPct" class="text-sm sm:text-base font-bold">--</span>
@@ -903,6 +888,8 @@
             </div>
           </div>
         </div>
+
+        <div id="dayRange" class="hidden"></div>
 
         <div class="pro-only"><div id="futuresStrip" class="hidden"></div></div>
         <div class="pro-only"><div id="indexHighStrip" class="hidden"></div></div>
@@ -978,6 +965,15 @@
         </div>
       </section>
 
+      <!-- 族群熱度：最強與最弱的族群 -->
+      <section id="heatSection" class="pro-only hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-xl space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2"><i class="fa-solid fa-temperature-half text-brand-500"></i>族群熱度</h2>
+          <button onclick="navigateTo('sector'); window.scrollTo(0, 0)" class="text-xs font-bold text-brand-600 dark:text-brand-500">看全部族群 →</button>
+        </div>
+        <div id="heatBody" class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-3"></div>
+      </section>
+
       <!-- 今日熱門 Top 10 方塊 -->
       <section id="hotSection" class="pro-only">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-3 gap-y-1">
@@ -1031,7 +1027,7 @@
           </div>
 
           <div class="w-full sm:w-auto" id="searchFilterBox">
-            <input type="text" id="stockFilterInput" oninput="applyFilters()" placeholder="搜尋代號 / 標的 / 族群..." class="w-full sm:w-64 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-brand-500">
+            <input type="text" id="stockFilterInput" oninput="applyFilters()" placeholder="搜尋代號 / 標的 / 族群..." class="w-full sm:w-72 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-brand-500">
           </div>
         </div>
 
@@ -1082,14 +1078,14 @@
                 <table class="w-full text-left text-xs border-collapse">
                   <thead class="bg-slate-100 dark:bg-slate-950 text-slate-600 dark:text-slate-400 font-semibold border-b border-slate-200 dark:border-slate-800 uppercase tracking-wider sticky top-0 z-10">
                     <tr>
-                      <th class="py-2.5 px-3 text-center w-8">關注</th>
-                      <th class="py-2.5 px-3 hidden sm:table-cell">族群類別</th>
+                      <th class="py-2.5 px-3 text-center w-8 whitespace-nowrap">關注</th>
+                      <th class="py-2.5 px-3 hidden sm:table-cell whitespace-nowrap">族群</th>
                       <th class="py-2.5 px-3">標的</th>
-                      <th class="py-2.5 px-3 text-right">收盤價</th>
-                      <th class="py-2.5 px-3 text-right">當日漲跌</th>
-                      <th class="py-2.5 px-3 text-right">漲跌幅</th>
-                      <th class="py-2.5 px-3 text-right hidden sm:table-cell">成交量 (張)</th>
-                      <th class="pro-only py-2.5 px-3 text-right hidden md:table-cell">市值 (億)</th>
+                      <th class="py-2.5 px-3 text-right"><button class="sp-sort" data-k="price" onclick="sortStocks('price')">收盤價</button></th>
+                      <th class="py-2.5 px-3 text-right hidden sm:table-cell whitespace-nowrap">漲跌</th>
+                      <th class="py-2.5 px-3 text-right"><button class="sp-sort" data-k="pctNum" onclick="sortStocks('pctNum')">漲跌幅</button></th>
+                      <th class="py-2.5 px-3 text-right hidden sm:table-cell"><button class="sp-sort" data-k="volume" onclick="sortStocks('volume')">成交量 (張)</button></th>
+                      <th class="pro-only py-2.5 px-3 text-right hidden lg:table-cell"><button class="sp-sort" data-k="cap" onclick="sortStocks('cap')">市值 (億)</button></th>
                       <th class="pro-only py-2.5 px-3 text-center hidden sm:table-cell">動態特徵</th>
                     </tr>
                   </thead>
@@ -1138,6 +1134,7 @@
 
     <!-- Footer 版本與版權宣告 -->
     <footer class="bg-slate-100 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 py-6 px-4 text-center text-xs text-slate-500 space-y-1 mt-auto">
+      <p>資料可能有誤差或延遲，僅供參考，不構成投資建議。</p>
       <p>© 2026 股市助手 SectorPulse. 版權所有.</p>
       <p class="text-[10px] sm:text-[11px] text-slate-400 dark:text-slate-600">雙層加權族群觀測系統 | 維護通報：danielkuo3104@gmail.com</p>
     </footer>
@@ -1146,7 +1143,6 @@
   <!-- 核心邏輯腳本 -->
   <script>
     const CSV_STOCKS_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSENLLgR0CHFcaTBEQ3QLK0rdxmdaI8Fevn69-Mn3F-OwiMl1VRjMSvlXd3CSgRGj75Ob4JuU13nBf9/pub?gid=706377990&single=true&output=csv';
-    const CSV_MEMBERS_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSENLLgR0CHFcaTBEQ3QLK0rdxmdaI8Fevn69-Mn3F-OwiMl1VRjMSvlXd3CSgRGj75Ob4JuU13nBf9/pub?gid=0&single=true&output=csv';
     const CSV_HOLIDAYS_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSENLLgR0CHFcaTBEQ3QLK0rdxmdaI8Fevn69-Mn3F-OwiMl1VRjMSvlXd3CSgRGj75Ob4JuU13nBf9/pub?gid=349903105&single=true&output=csv';
 
     // 💡 首頁新增資料源：盤前快報 / 大盤量能紀錄 / 盤後總結
@@ -1264,8 +1260,7 @@
 
     async function pollAdminMaintenanceStatus() {
       try {
-        const res = await fetch(`${BACKEND_API_URL}?action=getMaintenance&_t=${Date.now()}`);
-        const data = await res.json();
+        const data = await SP.json(`${BACKEND_API_URL}?action=getMaintenance&_t=${Date.now()}`, { timeout: 15000, retries: 1 });
         if (data.success) {
           isCurrentMaintenance = data.isMaintenance;
           updateAdminStatusIndicator(isCurrentMaintenance);
@@ -1360,6 +1355,7 @@
     function navigateTo(tabName) {
       if (tabName === 'sector' && isSimpleMode()) tabName = 'home';
       currentTab = tabName;
+      document.body.dataset.tab = tabName;
       const navHome = document.getElementById('navHome');
       const navSector = document.getElementById('navSector');
       const navHomeMobile = document.getElementById('navHomeMobile');
@@ -1396,6 +1392,7 @@
         hotSection.classList.remove('hidden');
         if (intelSection) intelSection.classList.remove('hidden');
         renderHighRadar();
+        renderSectorHeat();
         if (marketVolumeSeries.length) requestAnimationFrame(renderVolumeChart);
         tagFilterSec.classList.remove('hidden');
 
@@ -1415,6 +1412,7 @@
         hotSection.classList.add('hidden');
         if (intelSection) intelSection.classList.add('hidden');
         document.getElementById('highRadarSection')?.classList.add('hidden');
+        document.getElementById('heatSection')?.classList.add('hidden');
         miniBar.classList.remove('-translate-y-full', 'opacity-0', 'pointer-events-none');
         miniBar.classList.add('translate-y-0', 'opacity-100', 'pointer-events-auto');
 
@@ -1568,16 +1566,11 @@
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>寄送中...</span>';
 
       try {
-        const res = await fetch(BACKEND_API_URL, {
-          method: 'POST',
-          body: JSON.stringify({
-            action: 'sendContactEmail',
-            subject, body,
-            userEmail: currentUser ? currentUser.email : 'guest@sectorpulse.local',
-            userName: currentUser ? (currentUser.name || '訪客/使用者') : '訪客'
-          })
+        const result = await SP.post(BACKEND_API_URL, {
+          action: 'sendContactEmail', subject, body,
+          userEmail: currentUser ? currentUser.email : 'guest@sectorpulse.local',
+          userName: currentUser ? (currentUser.name || '訪客/使用者') : '訪客'
         });
-        const result = await res.json();
         if (result.success) {
           alert("信件已成功寄出，謝謝您的回饋！");
           document.getElementById('contactBody').value = "";
@@ -1649,8 +1642,7 @@
     async function preloadMembersFromSheet() {
       if (!currentUser || currentUser.role !== 'admin' || !currentUser.token) return;
       try {
-        const res = await fetch(BACKEND_API_URL, { method: 'POST', body: JSON.stringify({ action: 'listMembers', admin: ADMIN_EMAIL, token: currentUser.token }) });
-        const r = await res.json();
+        const r = await SP.post(BACKEND_API_URL, { action: 'listMembers', admin: ADMIN_EMAIL, token: currentUser.token }, { retries: 1 });
         if (r && r.success && Array.isArray(r.members)) {
           memberListCache = r.members;
           populateAdminMemberSelect(memberListCache);
@@ -1662,8 +1654,8 @@
     async function syncProfile() {
       if (!currentUser || !currentUser.token || currentUser.role === 'guest') return;
       try {
-        const res = await fetch(BACKEND_API_URL, { method: 'POST', body: JSON.stringify({ action: 'me', email: currentUser.email, token: currentUser.token }) });
-        const r = await res.json();
+        const r = await SP.post(BACKEND_API_URL, { action: 'me', email: currentUser.email, token: currentUser.token }, { timeout: 20000, retries: 1 });
+        if (r && r.code === 'AUTH') { SP.authBar(logout); return; }
         if (!r || !r.success || !r.user) return;
         const changed = r.user.tier !== currentUser.tier || r.user.role !== currentUser.role;
         Object.assign(currentUser, { tier: r.user.tier, role: r.user.role, name: r.user.name || currentUser.name, hasJournal: r.user.hasJournal });
@@ -1678,7 +1670,7 @@
       const select = document.getElementById('adminMemberSelect');
       if (!select) return;
       select.innerHTML = '<option value="">-- 請選取目標會員 --</option>' + members.map(m => {
-        return `<option value="${m.email}">${m.name} (${m.email}) - [${m.tier || '初級韭菜'}]</option>`;
+        return `<option value="${escHtml(m.email)}">${escHtml(m.name)} (${escHtml(m.email)}) - [${escHtml(m.tier || '初級韭菜')}]</option>`;
       }).join('');
     }
 
@@ -1702,11 +1694,7 @@
       msgBox.textContent = `正在將 ${email} 設置為【${tier}】...`;
 
       try {
-        const res = await fetch(BACKEND_API_URL, {
-          method: 'POST',
-          body: JSON.stringify({ action: 'setMemberTier', email, tier, admin: ADMIN_EMAIL, token: (currentUser && currentUser.token) || '' })
-        });
-        const result = await res.json();
+        const result = await SP.post(BACKEND_API_URL, { action: 'setMemberTier', email, tier, admin: ADMIN_EMAIL, token: (currentUser && currentUser.token) || '' });
         if (result.success) {
           msgBox.className = "text-[11px] font-medium text-center text-emerald-500 block";
           msgBox.textContent = `成功！已授予 ${email} 為 ${tier}`;
@@ -1739,11 +1727,7 @@
       msgBox.textContent = "正在發布至布告欄...";
 
       try {
-        const res = await fetch(BACKEND_API_URL, {
-          method: 'POST',
-          body: JSON.stringify({ action: 'postAnnouncement', content: msg, admin: ADMIN_EMAIL, token: (currentUser && currentUser.token) || '' })
-        });
-        const result = await res.json();
+        const result = await SP.post(BACKEND_API_URL, { action: 'postAnnouncement', content: msg, admin: ADMIN_EMAIL, token: (currentUser && currentUser.token) || '' });
         if (result.success) {
           msgBox.className = "text-[11px] font-medium text-center text-emerald-500 block";
           msgBox.textContent = "發布成功！已同步於跑馬燈。";
@@ -1766,20 +1750,20 @@
     }
 
     async function preloadHolidays() {
-      try {
-        const res = await fetch(CSV_HOLIDAYS_URL);
-        const text = await res.text();
-        const lines = text.split(/\r\n|\n/).filter(l => l.trim() !== '');
-        holidaysList = lines.slice(1).map(l => {
-          const row = parseCsvRow(l);
-          return {
-            date: row[0] ? row[0].trim().replace(/-/g, '/') : '',
-            name: row[1] ? row[1].trim() : (row[2] ? row[2].trim() : '國定假日')
-          };
-        }).filter(h => h.date);
-      } catch (e) {}
-      // 休市表比個股晚到時，重新判斷一次日期狀態
-      try { if (parsedStocks.length) { computeStockDataInfo(); renderMarketStatusBadge(); } } catch (e) {}
+      await SP.load({
+        key: 'holidays', label: '休市表', url: CSV_HOLIDAYS_URL, quiet: true, maxAge: 6 * 3600e3, timeout: 10000, retries: 1, check: SP.csvCheck,
+        onData: text => {
+          holidaysList = text.split(/\r\n|\n/).filter(l => l.trim() !== '').slice(1).map(l => {
+            const row = parseCsvRow(l);
+            return {
+              date: row[0] ? row[0].trim().replace(/-/g, '/') : '',
+              name: row[1] ? row[1].trim() : (row[2] ? row[2].trim() : '國定假日')
+            };
+          }).filter(h => h.date);
+          // 休市表比個股晚到時，重新判斷一次日期狀態
+          try { if (parsedStocks.length) { computeStockDataInfo(); renderMarketStatusBadge(); } } catch (e) {}
+        }
+      });
     }
 
     function loadWatchlist() {
@@ -1802,27 +1786,30 @@
           sessionStorage.setItem('sectorpulse_user', JSON.stringify(currentUser));
         }
 
-        const countInfoBox = document.getElementById('tableCountInfo');
-        countInfoBox.innerHTML = '<span class="text-brand-500 font-bold"><i class="fa-solid fa-cloud-arrow-up"></i> 同步關注清單中...</span>';
-
-        fetch(BACKEND_API_URL, {
-          method: 'POST',
-          body: JSON.stringify({
-            action: 'updateWatchlist',
-            email: currentUser.email,
-            watchlist: watchlistArr // 傳遞陣列
-          })
-        })
-        .then(res => res.json())
-        .then(() => {
-          countInfoBox.innerHTML = '<span class="text-emerald-500 font-bold"><i class="fa-solid fa-check-circle"></i> 已同步關注清單</span>';
-          setTimeout(applyFilters, 1500);
-        })
-        .catch(() => {
-          countInfoBox.innerHTML = '<span class="text-rose-500 font-bold"><i class="fa-solid fa-circle-exclamation"></i> 同步失敗</span>';
-          setTimeout(applyFilters, 1500);
-        });
+        SP.syncWatch({ ...watchSyncCfg(), list: watchlistArr });
       }
+    }
+
+    // 關注同步狀態：成功才顯示「已同步」；失敗會留在本機，回到前景或恢復連線時自動補送
+    let watchMsgTimer = null;
+    function watchSyncCfg() {
+      return {
+        url: BACKEND_API_URL, user: currentUser,
+        onState: (state, message) => {
+          const box = document.getElementById('tableCountInfo');
+          if (!box) return;
+          const V = {
+            saving: ['text-brand-500', 'fa-cloud-arrow-up', '同步關注清單中...'],
+            saved: ['text-emerald-500', 'fa-check-circle', '已同步關注清單'],
+            auth: ['text-amber-600 dark:text-amber-400', 'fa-circle-exclamation', '已存在這台裝置，重新登入後同步'],
+            error: ['text-rose-500', 'fa-circle-exclamation', `尚未同步（${message || '連線失敗'}），已存在這台裝置，稍後自動補送`]
+          }[state];
+          box.innerHTML = `<span class="${V[0]} font-bold"><i class="fa-solid ${V[1]}"></i> ${escHtml(V[2])}</span>`;
+          if (state === 'auth') SP.authBar(logout);
+          clearTimeout(watchMsgTimer);
+          if (state !== 'saving') watchMsgTimer = setTimeout(applyFilters, state === 'saved' ? 1500 : 5000);
+        }
+      };
     }
 
     function checkRememberedLogin() {
@@ -1850,6 +1837,7 @@
     function showAuthModal() {
       document.getElementById('authModal').classList.remove('hidden');
       document.getElementById('mainApp').classList.add('hidden');
+      document.body.classList.add('auth-open');
     }
 
     function switchAuthTab(tab) {
@@ -1889,14 +1877,9 @@
       btn.textContent = "驗證中...";
 
       try {
-        const res = await fetch(BACKEND_API_URL, {
-          method: 'POST',
-          body: JSON.stringify({ action: 'login', email, password: pass })
-        });
-        const rawText = await res.text();
-        if (!res.ok || /accounts\.google\.com|ServiceLogin/.test(rawText)) {
-          throw new Error('BACKEND_HTML:HTTP ' + res.status + '（' + (res.status === 404 ? '找不到此部署：網址失效或部署已封存' : '需要 Google 登入：存取權不是「所有人」') + '）');
-        }
+        const rawText = await SP.text(BACKEND_API_URL, { timeout: 20000, retries: 1, init: { method: 'POST', body: JSON.stringify({ action: 'login', email, password: pass }) } })
+          .catch(e => { throw e.http ? new Error('BACKEND_HTML:HTTP ' + e.http + (e.http === 404 ? '（找不到此部署：網址失效或部署已封存）' : '')) : e; });
+        if (/accounts\.google\.com|ServiceLogin/.test(rawText)) throw new Error('BACKEND_HTML:需要 Google 登入：存取權不是「所有人」');
         let result;
         try { result = JSON.parse(rawText); }
         catch (pe) {
@@ -1907,6 +1890,8 @@
         if (result.success) {
           currentUser = result.user;
           if (!currentUser.tier) currentUser.tier = '初級韭菜';
+          const unsynced = SP.pendingWatch(currentUser.email);   // 上次沒同步成功的清單：以它為準並補送
+          if (unsynced) currentUser.watchlist = unsynced;
           if (currentUser.watchlist && Array.isArray(currentUser.watchlist)) {
             userWatchlist = new Set(currentUser.watchlist);
             localStorage.setItem('sectorpulse_watchlist', JSON.stringify(currentUser.watchlist));
@@ -1951,7 +1936,7 @@
       // 通知後端作廢工作階段 token（不等待結果）
       try {
         if (currentUser && currentUser.token) {
-          fetch(BACKEND_API_URL, { method: 'POST', body: JSON.stringify({ action: 'logout', token: currentUser.token }) }).catch(() => {});
+          fetch(BACKEND_API_URL, { method: 'POST', body: JSON.stringify({ action: 'logout', token: currentUser.token }), keepalive: true }).catch(() => {});
         }
       } catch (e) {}
       localStorage.removeItem('sectorpulse_user');
@@ -1970,64 +1955,33 @@
       alertBox.classList.remove('hidden');
     }
 
-    async function searchSubscribers() {
-      const kw = document.getElementById('subSearchName').value.trim();
-      if (!kw) return;
-      const select = document.getElementById('subNameSelect');
-      select.innerHTML = '<option>查詢中...</option>';
-      select.classList.remove('hidden');
-
-      let matched = [];
-      if (memberListCache.length > 0) {
-        matched = memberListCache.filter(m => m.name.toLowerCase().includes(kw.toLowerCase()));
-      }
-      if (matched.length === 0) {
-        try {
-          const res = await fetch(`${BACKEND_API_URL}?action=searchSub&kw=${encodeURIComponent(kw)}`);
-          const list = await res.json();
-          if (Array.isArray(list)) matched = list;
-        } catch (e) {}
-      }
-
-      if (matched.length > 0) {
-        select.innerHTML = matched.map(item => {
-          const maskedEmail = item.email ? (item.email.slice(0, 2) + '***@' + (item.email.split('@')[1] || '')) : '';
-          return `<option value="${item.name}">${item.name} (${maskedEmail})</option>`;
-        }).join('');
-      } else {
-        select.innerHTML = '<option value="">查無相符訂閱者，建議直接點選「全新註冊」</option>';
-      }
-    }
-
     async function handleRegSub(e) {
       e.preventDefault();
-      const select = document.getElementById('subNameSelect');
-      const name = (select && !select.classList.contains('hidden') && select.value) ? select.value : document.getElementById('subSearchName').value.trim();
+      const name = document.getElementById('subSearchName').value.trim();
       const email = document.getElementById('subEmail').value.trim();
       const pass = document.getElementById('subPass').value;
       const btn = document.getElementById('btnSubSubmit');
 
-      if (!name) {
-        showAuthMsg('請先搜尋並選取您的登記名稱', true);
-        return;
-      }
+      const codeBox = document.getElementById('subCodeBox'), code = codeBox.classList.contains('hidden') ? '' : document.getElementById('subCode').value.trim();
+      if (!name) { showAuthMsg('請輸入訂閱時登記的名稱', true); return; }
+      if (pass.trim().length < 6) { showAuthMsg('密碼至少需要 6 個字元', true); return; }
       btn.disabled = true;
-      btn.textContent = "開通並寄送確認信中...";
+      btn.textContent = code ? '確認中...' : '寄送中...';
 
       try {
-        const res = await fetch(BACKEND_API_URL, {
-          method: 'POST',
-          body: JSON.stringify({ action: 'activateSubscriber', name, email, password: pass })
-        });
-        const result = await res.json();
+        const result = await SP.post(BACKEND_API_URL, { action: 'activateSubscriber', name, email, password: pass, code }, { timeout: 40000 });
         if (result.success) {
-          showAuthMsg('開通成功！確認信件已寄出，登入中...', false);
+          showAuthMsg('完成！登入中...', false);
           currentUser = result.user;
           if (!currentUser.tier) currentUser.tier = '初級韭菜';
           if (currentUser.watchlist && Array.isArray(currentUser.watchlist)) {
             userWatchlist = new Set(currentUser.watchlist);
           }
           setTimeout(() => finalizeLogin(true), 1200);
+        } else if (result.needCode) {
+          codeBox.classList.remove('hidden');
+          showAuthMsg(code ? result.message : '如果名稱與信箱和登記資料相符，6 位數驗證碼已寄到你的信箱，10 分鐘內有效。', !!code);
+          document.getElementById('subCode').focus();
         } else {
           showAuthMsg(result.message || '信箱與登記紀錄不一致，請確認或全新註冊。', true);
         }
@@ -2035,7 +1989,7 @@
         showAuthMsg('開通請求失敗，請稍後再試。', true);
       } finally {
         btn.disabled = false;
-        btn.textContent = "驗證並開通帳號";
+        btn.textContent = codeBox.classList.contains('hidden') ? '寄送驗證碼' : '確認並登入';
       }
     }
 
@@ -2052,11 +2006,7 @@
       btn.textContent = "註冊並寄送信件中...";
 
       try {
-        const res = await fetch(BACKEND_API_URL, {
-          method: 'POST',
-          body: JSON.stringify({ action: 'registerNew', name, email, pass, morning, evening })
-        });
-        const result = await res.json();
+        const result = await SP.post(BACKEND_API_URL, { action: 'registerNew', name, email, pass, morning, evening }, { timeout: 40000 });
         if (result.success) {
           showAuthMsg('註冊成功！歡迎信已寄送至您的信箱。', false);
           currentUser = { name, email, role: 'member', tier: '初級韭菜', token: result.token || '' };
@@ -2077,20 +2027,20 @@
       const tierName = currentUser.tier || '初級韭菜';
 
       if (currentUser.role === 'admin') {
-        badgeEl.innerHTML = `<i class="fa-solid fa-shield-halved mr-1 text-blue-600 dark:text-blue-400"></i><span>${currentUser.name} (管理員 · 韭皇)</span>`;
+        badgeEl.innerHTML = `<i class="fa-solid fa-shield-halved mr-1 text-blue-600 dark:text-blue-400"></i><span>${escHtml(currentUser.name)}<span class="hidden xl:inline"> (管理員 · 韭皇)</span></span>`;
         badgeEl.className = "text-[10px] sm:text-xs px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full font-bold bg-blue-50 dark:bg-blue-500/15 text-blue-600 dark:text-blue-300 border border-blue-200 dark:border-blue-500/40 shadow-sm whitespace-nowrap inline-flex items-center";
       } else if (currentUser.role === 'guest') {
         badgeEl.innerHTML = `<i class="fa-solid fa-user-secret mr-1 text-slate-500 dark:text-slate-400"></i><span>訪客 (路過散戶)</span>`;
         badgeEl.className = "text-[10px] sm:text-xs px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 whitespace-nowrap inline-flex items-center";
       } else {
         if (tierName === '萬年韭皇') {
-          badgeEl.innerHTML = `<i class="fa-solid fa-crown mr-1.5 text-purple-600 dark:text-purple-400 animate-pulse"></i><span>${currentUser.name} (${tierName})</span>`;
+          badgeEl.innerHTML = `<i class="fa-solid fa-crown mr-1.5 text-purple-600 dark:text-purple-400 animate-pulse"></i><span>${escHtml(currentUser.name)} (${tierName})</span>`;
           badgeEl.className = "text-[10px] sm:text-xs px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full font-extrabold bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-500/40 shadow-sm whitespace-nowrap inline-flex items-center";
         } else if (tierName === '資深韭菜') {
-          badgeEl.innerHTML = `<i class="fa-solid fa-gem mr-1.5 text-amber-500 dark:text-amber-400"></i><span>${currentUser.name} (${tierName})</span>`;
+          badgeEl.innerHTML = `<i class="fa-solid fa-gem mr-1.5 text-amber-500 dark:text-amber-400"></i><span>${escHtml(currentUser.name)} (${tierName})</span>`;
           badgeEl.className = "text-[10px] sm:text-xs px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full font-bold bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-500/40 shadow-sm whitespace-nowrap inline-flex items-center";
         } else {
-          badgeEl.innerHTML = `<i class="fa-solid fa-seedling mr-1.5 text-emerald-500 dark:text-emerald-400"></i><span>${currentUser.name} (${tierName})</span>`;
+          badgeEl.innerHTML = `<i class="fa-solid fa-seedling mr-1.5 text-emerald-500 dark:text-emerald-400"></i><span>${escHtml(currentUser.name)} (${tierName})</span>`;
           badgeEl.className = "text-[10px] sm:text-xs px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 whitespace-nowrap inline-flex items-center";
         }
       }
@@ -2099,6 +2049,7 @@
 
     async function launchApp() {
       document.getElementById('mainApp').classList.remove('hidden');
+      document.body.classList.remove('auth-open');
       renderUserBadge();
       syncProfile();
 
@@ -2112,51 +2063,67 @@
       }
 
       showDisclaimerToast();
+      if (currentUser.role !== 'guest') SP.watchReady(watchSyncCfg());
+      // 各資料源同時開始、互不等待：任何一個卡住都不影響其他區塊
+      startLivePolling();
       loadMarketIntel();
-      await fetchAndParseCsv();
       loadHighs();
       loadDisposal();
-      startLivePolling();
       pollAdminMaintenanceStatus();
-      handleInitialHash();
+      SP.keepFresh({
+        keys: ['stocks', 'pre', 'vol', 'post'], staleMs: sheetStaleMs,
+        refresh: () => { fetchAndParseCsv(); loadMarketIntel(); loadHighs(); loadDisposal(); },
+        retry: () => handleRefresh()
+      });
+      await fetchAndParseCsv();
+    }
+    // 試算表多久算過期：交易日 08:30–15:30 為 5 分鐘，其餘 30 分鐘
+    function sheetStaleMs() {
+      const m = taipeiMinutesNow();
+      return (!getTodayMarketState().closed && m >= 8 * 60 + 30 && m < 15 * 60 + 30) ? 5 * 60e3 : 30 * 60e3;
     }
 
     function showDisclaimerToast() {
-      document.getElementById('toastDisclaimer').classList.remove('translate-y-28', 'opacity-0');
+      try { if (localStorage.getItem('sp_disclaimer') === taipeiTodayStr()) return; localStorage.setItem('sp_disclaimer', taipeiTodayStr()); } catch (e) {}
+      document.getElementById('toastDisclaimer').classList.remove('translate-y-28', 'opacity-0', 'pointer-events-none');
+      setTimeout(closeDisclaimer, 8000);
     }
 
     function closeDisclaimer() {
-      document.getElementById('toastDisclaimer').classList.add('translate-y-28', 'opacity-0');
+      document.getElementById('toastDisclaimer').classList.add('translate-y-28', 'opacity-0', 'pointer-events-none');
     }
 
-    async function fetchAndParseCsv(isSilent = false) {
-      try {
-        const text = await fetchCsvText(CSV_STOCKS_URL, 15000);
-        parseCsvData(text, isSilent);
-        return true;
-      } catch (e) {
-        console.warn('個股資料讀取失敗', e);
-        // 保留畫面上既有資料，只提示失敗，不中斷程式
-        const ts = document.getElementById('dataTimestamp');
-        if (ts && parsedStocks.length === 0) ts.textContent = '資料讀取失敗';
-        if (parsedStocks.length === 0) {
-          const badge = document.getElementById('marketStatusBadge');
-          const dot = document.getElementById('marketStatusDot');
-          if (badge) {
-            badge.textContent = '資料無法取得';
-            badge.className = 'text-[10px] sm:text-xs px-2 py-0.5 sm:px-2.5 sm:py-0.5 rounded-full bg-slate-500/10 text-slate-400 font-bold border border-slate-500/20 whitespace-nowrap inline-flex items-center shrink-0';
-          }
-          if (dot) dot.className = 'w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-slate-400 shrink-0';
+    let hashHandled = false;
+    async function fetchAndParseCsv() {
+      const r = await SP.load({
+        key: 'stocks', label: '個股資料', url: CSV_STOCKS_URL, timeout: 15000, maxAge: refreshInFlight ? 0 : 45000, check: SP.csvCheck,
+        onData: (text, meta) => {
+          parseCsvData(text, false, meta.ts);
+          if (!hashHandled) { hashHandled = true; handleInitialHash(); }
+        },
+        onSame: meta => { lastLoadTime = SP.hm(meta.ts); try { renderMarketStatusBadge(); } catch (e) {} }
+      });
+      if (r.ok || r.replaced) return true;
+      // 保留畫面上既有資料，只提示失敗，不中斷程式
+      const ts = document.getElementById('dataTimestamp');
+      if (ts && parsedStocks.length === 0) ts.textContent = '資料讀取失敗';
+      if (parsedStocks.length === 0) {
+        const badge = document.getElementById('marketStatusBadge');
+        const dot = document.getElementById('marketStatusDot');
+        if (badge) {
+          badge.textContent = '資料無法取得';
+          badge.className = 'text-[10px] sm:text-xs px-2 py-0.5 sm:px-2.5 sm:py-0.5 rounded-full bg-slate-500/10 text-slate-400 font-bold border border-slate-500/20 whitespace-nowrap inline-flex items-center shrink-0';
         }
-        const countEl = document.getElementById('tableCountInfo');
-        if (countEl) countEl.innerHTML = '<span class="text-amber-600 dark:text-amber-400 font-bold"><i class="fa-solid fa-triangle-exclamation"></i> 個股資料暫時無法取得，請稍後按右上角刷新</span>';
-        const hot = document.getElementById('hotCardsContainer');
-        if (hot && parsedStocks.length === 0) hot.innerHTML = '<div class="col-span-full py-6 text-center text-xs text-slate-400">暫無熱門資料</div>';
-        return false;
+        if (dot) dot.className = 'w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-slate-400 shrink-0';
       }
+      const countEl = document.getElementById('tableCountInfo');
+      if (countEl && parsedStocks.length === 0) countEl.innerHTML = '<span class="text-amber-600 dark:text-amber-400 font-bold"><i class="fa-solid fa-triangle-exclamation"></i> 個股資料暫時無法取得，<button onclick="handleRefresh()" class="underline">重試</button></span>';
+      const hot = document.getElementById('hotCardsContainer');
+      if (hot && parsedStocks.length === 0) hot.innerHTML = '<div class="col-span-full py-6 text-center text-xs text-slate-400">暫無熱門資料</div>';
+      return false;
     }
 
-    function parseCsvData(csvText, isSilent = false) {
+    function parseCsvData(csvText, isSilent = false, ts = Date.now()) {
       const lines = csvText.split(/\r\n|\n/).filter(l => l.trim() !== '');
       if (lines.length < 2) throw new Error('資料列不足');
       rawCsvGrid = lines.map(line => parseCsvRow(line));
@@ -2201,8 +2168,7 @@
       const arHeaderDate = (rawCsvGrid[0] && rawCsvGrid[0][43]) ? rawCsvGrid[0][43].trim() : '';
       const ahHeaderDate = (rawCsvGrid[0] && rawCsvGrid[0][33]) ? rawCsvGrid[0][33].trim() : '';
 
-      const now = new Date();
-      const timeStr = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0') + ':' + String(now.getSeconds()).padStart(2, '0');
+      const timeStr = SP.hm(ts);
       lastLoadTime = timeStr;
       document.getElementById('dataTimestamp').textContent = `讀取 ${timeStr}`;   // 資料日期由 renderMarketStatusBadge 補上
 
@@ -2291,7 +2257,7 @@
       const pctEl = document.getElementById('marketPct');
       const closeEl = document.getElementById('marketIndex');
 
-      closeEl.className = `market-val text-xl sm:text-2xl font-black font-mono ${colorClass}`;
+      closeEl.className = `market-val text-3xl sm:text-4xl font-black font-mono tracking-tight ${colorClass}`;
       changeEl.textContent = formattedChange;
       changeEl.className = `text-sm sm:text-base font-bold font-mono ${colorClass}`;
       pctEl.textContent = `(${formattedPct})`;
@@ -2318,6 +2284,21 @@
       parseAT10MarketCounts();
       try { applyLiveIndex(); } catch (e) {}
       try { renderFuturesStrip(); } catch (e) {}
+      renderDayRange();
+    }
+
+    // 當日區間：低—高之間，標出昨收與現在的位置
+    function renderDayRange() {
+      const box = document.getElementById('dayRange'); if (!box) return;
+      const v = id => parseLooseNum((document.getElementById(id) || {}).textContent);
+      const lo = v('marketLow'), hi = v('marketHigh'), now = v('marketIndex'), prev = v('marketPrevClose');
+      if (!(lo > 0) || !(hi > 0) || !(now > 0) || hi < lo) { box.classList.add('hidden'); return; }
+      const a = Math.min(lo, now, prev || lo), b = Math.max(hi, now, prev || hi), at = x => (b > a ? (x - a) / (b - a) * 100 : 50).toFixed(1) + '%';
+      const f = x => x.toLocaleString('en-US', { maximumFractionDigits: 0 });
+      box.classList.remove('hidden');
+      box.innerHTML = `<div class="px-2"><div class="sp-range ${now > prev ? 'text-stockRed' : now < prev ? 'text-stockGreen' : 'text-slate-400'}" role="img" aria-label="當日區間 ${f(lo)} 至 ${f(hi)}，目前 ${f(now)}">
+        ${prev > 0 ? `<i class="prev" style="left:${at(prev)}"></i>` : ''}<i class="now" style="left:${at(now)}"></i></div></div>
+        <div class="flex justify-between mt-2 text-[11px] text-slate-500 dark:text-slate-400"><span>低 ${f(lo)}</span><span>目前在當日區間 ${hi > lo ? Math.max(0, Math.min(100, Math.round((now - lo) / (hi - lo) * 100))) : 50}%，灰線為昨收</span><span>高 ${f(hi)}</span></div>`;
     }
 
     function colorizeMarketItem(elId, val, prev) {
@@ -2575,6 +2556,7 @@
       try { renderWatchDisposalBanner(); } catch (e) {}
       try { if (currentTab === 'home') renderHighRadar(); } catch (e) {}
       renderHotCards(Array.from(stockMap.values()));
+      try { renderSectorHeat(); } catch (e) { console.warn('族群熱度繪製失敗', e); }
       applyFilters();
       // 個股資料就緒後重繪盤後權值股，讓其可點擊開啟個股詳情
       renderPostMarketIfShown();
@@ -2582,6 +2564,20 @@
 
     let hotExpanded = false;
     let lastHotStocks = [];
+    function renderSectorHeat() {
+      const sec = document.getElementById('heatSection'), body = document.getElementById('heatBody');
+      if (!sec || !body) return;
+      const rows = getSectorRows().filter(r => isFinite(r.st.pct)).sort((a, b) => b.st.pct - a.st.pct);
+      const up = rows.filter(r => r.st.pct > 0).slice(0, 5), dn = rows.filter(r => r.st.pct < 0).slice(-5).reverse();
+      sec.classList.toggle('hidden', currentTab !== 'home' || !(up.length + dn.length));
+      const max = Math.max(...[...up, ...dn].map(r => Math.abs(r.st.pct)), 0.01);
+      const col = (title, list) => `<div><div class="text-xs font-bold text-slate-500 dark:text-slate-400 px-2 mb-1">${title}</div>${list.length ? list.map(({ g, st }) => `
+        <button class="sp-heat" onclick="openSectorModal('${jsStr(g.rawGroup)}')"><span class="font-bold truncate text-slate-800 dark:text-slate-100">${escHtml(g.subGroup || g.mainGroup)}${g.subGroup && g.subGroup !== g.mainGroup ? `<small class="block font-normal text-[11px] text-slate-500 dark:text-slate-400 truncate">${escHtml(g.mainGroup)}</small>` : ''}</span>
+          <span class="bar"><b class="${st.pct > 0 ? 'up' : 'dn'}" style="width:${(Math.abs(st.pct) / max * 100).toFixed(1)}%"></b></span>
+          <span class="text-right font-black ${st.pct > 0 ? 'text-stockRed' : 'text-stockGreen'}">${fmtPctSigned(st.pct)}</span></button>`).join('') : '<div class="px-2 py-2 text-xs text-slate-400">目前沒有</div>'}</div>`;
+      body.innerHTML = col('漲幅最大', up) + col('跌幅最大', dn);
+    }
+
     function toggleHotMore() {
       hotExpanded = !hotExpanded;
       renderHotCards(lastHotStocks);
@@ -2823,7 +2819,7 @@ function getDynamicColorTier(rawPct) {
         <div ${onclick ? `onclick="${onclick}"` : ''} class="${onclick ? 'cursor-pointer hover:border-brand-500 ' : ''}bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-2 sm:p-2.5 min-w-0 transition">
           <div class="text-[10px] text-slate-500 dark:text-slate-400">${label}</div>
           <div class="text-xs sm:text-sm font-black truncate mt-0.5">${main}</div>
-          <div class="text-[10px] text-slate-400 truncate mt-0.5">${sub}</div>
+          <div class="text-[10px] text-slate-400 break-words mt-0.5">${sub}</div>
         </div>`;
       box.innerHTML = [
         tile('族群漲跌家數',
@@ -3038,7 +3034,7 @@ function getDynamicColorTier(rawPct) {
         <div class="bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-2 min-w-0">
           <div class="text-[10px] text-slate-500 dark:text-slate-400">${label}</div>
           <div class="text-sm font-black font-mono truncate">${val}</div>
-          ${sub ? `<div class="text-[9px] text-slate-400 truncate">${sub}</div>` : ''}
+          ${sub ? `<div class="text-[9px] text-slate-400 break-words">${sub}</div>` : ''}
         </div>`;
       box.innerHTML = [
         tile('漲 / 平 / 跌', `<span class="text-stockRed">${st.up}</span> / <span class="text-slate-400">${st.flat}</span> / <span class="text-stockGreen">${st.down}</span>`, breadthBarHtml(st, 'h-1 mt-1')),
@@ -3088,7 +3084,7 @@ function getDynamicColorTier(rawPct) {
         return `
           <tr onclick="openStockModal('${stock.id}')" class="cursor-pointer transition duration-150 ${rowTone}" ${rowTip}>
             <td class="py-2.5 px-3 text-center" onclick="event.stopPropagation(); handleStarClick('${stock.id}')">
-              <button class="${starColor} text-xs transition-colors">
+              <button class="${starColor} text-base p-1.5 -m-1.5 transition-colors" aria-label="${isStarred ? '取消關注' : '加入關注'}">
                 <i class="${starIcon}"></i>
               </button>
             </td>
@@ -3097,7 +3093,7 @@ function getDynamicColorTier(rawPct) {
             </td>
             <td class="py-2.5 px-3">
               <div class="flex items-center space-x-1.5 font-sans">
-                <span class="font-bold text-slate-900 dark:text-slate-100 text-xs sm:text-sm">${stock.name}</span>
+                <span class="font-bold text-slate-900 dark:text-slate-100 text-xs sm:text-sm sm:whitespace-nowrap">${escHtml(stock.name)}</span>
                 <span class="text-[10px] text-slate-400 font-mono">${stock.id}</span>
                 ${(stock.dataDate && stockDataInfo.newest && stock.dataDate < stockDataInfo.newest) ? `<span class="px-1 rounded text-[9px] font-bold font-mono bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/30" title="這檔的報價停在 ${stock.dataDate}，比其他個股舊">${shortDate(stock.dataDate)}</span>` : ''}
               </div>
@@ -3105,7 +3101,7 @@ function getDynamicColorTier(rawPct) {
             <td class="py-2.5 px-3 text-right font-black ${priceColor} text-xs sm:text-sm">
               <span class="${limitPriceCls(stock)}">${stock.price.toFixed(stock.price >= 100 ? 1 : 2)}</span>
             </td>
-            <td class="py-2.5 px-3 text-right font-bold ${priceColor} text-xs">
+            <td class="py-2.5 px-3 text-right font-bold ${priceColor} text-xs hidden sm:table-cell">
               ${formattedChange}
             </td>
             <td class="py-2.5 px-3 text-right font-black ${priceColor} text-xs">
@@ -3114,7 +3110,7 @@ function getDynamicColorTier(rawPct) {
             <td class="py-2.5 px-3 text-right text-slate-600 dark:text-slate-300 text-xs hidden sm:table-cell">
               ${stock.volume.toLocaleString()}
             </td>
-            <td class="pro-only py-2.5 px-3 text-right text-slate-500 dark:text-slate-400 text-xs hidden md:table-cell">
+            <td class="pro-only py-2.5 px-3 text-right text-slate-500 dark:text-slate-400 text-xs hidden lg:table-cell">
               ${stock.cap.toFixed(1)}
             </td>
             <td class="pro-only py-2.5 px-3 text-center hidden sm:table-cell font-sans">
@@ -3127,6 +3123,18 @@ function getDynamicColorTier(rawPct) {
       }).join('');
     }
 
+    // 點表頭排序：高→低、低→高、恢復原順序
+    let stockSort = { key: '', dir: -1 };
+    function sortStocks(key) {
+      stockSort = stockSort.key !== key ? { key, dir: -1 } : stockSort.dir === -1 ? { key, dir: 1 } : { key: '', dir: -1 };
+      document.querySelectorAll('.sp-sort').forEach(b => {
+        const on = b.dataset.k === stockSort.key;
+        b.classList.toggle('on', on);
+        b.textContent = b.textContent.replace(/ [▼▲]$/, '') + (on ? (stockSort.dir < 0 ? ' ▼' : ' ▲') : '');
+      });
+      applyFilters();
+    }
+
     function applyFilters() {
       const q = (document.getElementById('stockFilterInput')?.value || '').trim().toLowerCase();
       filteredStocks = parsedStocks.filter(s => {
@@ -3135,6 +3143,7 @@ function getDynamicColorTier(rawPct) {
         return matchesQuery && matchesTag;
       });
 
+      if (stockSort.key) filteredStocks.sort((a, b) => ((a[stockSort.key] || 0) - (b[stockSort.key] || 0)) * stockSort.dir);
       renderStockTable();
       const countEl = document.getElementById('tableCountInfo');
       if (countEl && currentTab !== 'sector') countEl.textContent = `共收錄 ${filteredStocks.length} 檔個股 (${Object.keys(groupMap).length} 個族群)`;
@@ -3625,7 +3634,7 @@ function getDynamicColorTier(rawPct) {
 
             barsHtml += `
               <rect x="${cx - barWidth/2}" y="${barY}" width="${barWidth}" height="${Math.max(barH, 2)}" rx="2.5" fill="${barColor}" class="transition-all hover:opacity-80 cursor-pointer"/>
-              <text x="${cx}" y="${textY}" text-anchor="middle" font-size="7.5" font-family="monospace" fill="${barColor}" font-weight="bold">${isUp ? '+' : ''}${h.valStr}</text>
+              <text x="${cx}" y="${textY}" text-anchor="middle" font-size="7.5" font-family="inherit" fill="${barColor}" font-weight="bold">${isUp ? '+' : ''}${h.valStr}</text>
             `;
           }
         });
@@ -3656,7 +3665,7 @@ function getDynamicColorTier(rawPct) {
             const dotColor = (i === history.length - 1) ? '#3b82f6' : (h.numVal >= 0 ? '#ef4444' : '#22c55e');
             dotsHtml += `
               <circle cx="${x}" cy="${y}" r="3.5" fill="${dotColor}" stroke="#ffffff" stroke-width="1.5"/>
-              <text x="${x}" y="${y - 6}" text-anchor="middle" font-size="8" font-family="monospace" fill="#94a3b8" font-weight="bold">${formatTickPrice(pVal)}</text>
+              <text x="${x}" y="${y - 6}" text-anchor="middle" font-size="8" font-family="inherit" fill="#94a3b8" font-weight="bold">${formatTickPrice(pVal)}</text>
             `;
           }
         });
@@ -3716,7 +3725,7 @@ function getDynamicColorTier(rawPct) {
 
         barsHtml += `
           <rect x="${cx - barWidth/2}" y="${y}" width="${barWidth}" height="${barHeight}" rx="2.5" fill="${barColor}" opacity="${isLatest ? '1' : '0.75'}" class="transition-all hover:opacity-100 cursor-pointer"/>
-          <text x="${cx}" y="${y - 4}" text-anchor="middle" font-size="7.5" font-family="monospace" fill="${isLatest ? '#f59e0b' : '#94a3b8'}" font-weight="bold">${h.hasData ? (h.numVal >= 1000 ? Math.round(h.numVal).toLocaleString() : h.numVal) : ''}</text>
+          <text x="${cx}" y="${y - 4}" text-anchor="middle" font-size="7.5" font-family="inherit" fill="${isLatest ? '#f59e0b' : '#94a3b8'}" font-weight="bold">${h.hasData ? (h.numVal >= 1000 ? Math.round(h.numVal).toLocaleString() : h.numVal) : ''}</text>
         `;
       });
 
@@ -3788,6 +3797,8 @@ function getDynamicColorTier(rawPct) {
         if (document.hidden) { clearTimeout(liveState.timer); }
         else pollLive();
       });
+      window.addEventListener('pageshow', e => { if (e.persisted) pollLive(); });
+      window.addEventListener('online', () => pollLive());
       pollLive();
     }
 
@@ -3804,6 +3815,7 @@ function getDynamicColorTier(rawPct) {
       clearTimeout(liveState.timer);
       if (!LIVE_API_URL) return;
       force = force === true;
+      const seq = liveState.seq = (liveState.seq || 0) + 1;
       try {
         const ctl = new AbortController();
         const timer = setTimeout(() => ctl.abort(), 10000);
@@ -3812,15 +3824,17 @@ function getDynamicColorTier(rawPct) {
           const res = await fetch(LIVE_API_URL + (LIVE_API_URL.includes('?') ? '&' : '?') + 'action=live' + (force ? '&force=1' : '') + '&_t=' + Date.now(), { signal: ctl.signal, cache: 'no-store' });
           j = await res.json();
         } finally { clearTimeout(timer); }
+        if (seq !== liveState.seq) return;
         if (!j || !j.ok || (!j.taiex && !(j.futures && j.futures.length))) throw new Error('no data');
         liveState.data = j; liveState.ok = true; liveState.fails = 0; liveState.lastOk = Date.now();
       } catch (e) {
+        if (seq !== liveState.seq) return;
         liveState.fails++;
         // 連續失敗 2 次或超過 3 分鐘沒有成功 → 切回試算表資料
         if (liveState.fails >= 2 || Date.now() - liveState.lastOk > 3 * 60e3) liveState.ok = false;
       }
       try {
-        if (liveState.ok) applyLiveIndex(); else if (rawCsvGrid.length) renderMarketData();
+        if (liveState.ok) { applyLiveIndex(); renderDayRange(); } else if (rawCsvGrid.length) renderMarketData();
         renderFuturesStrip();
       } catch (e) { console.warn('即時資料套用失敗', e); }
       renderLiveBadge();
@@ -3870,7 +3884,7 @@ function getDynamicColorTier(rawPct) {
       const chgTxt = (tx.change > 0 ? '+' : '') + tx.change.toFixed(2);
       const pctTxt = `(${tx.pct > 0 ? '+' : ''}${tx.pct.toFixed(2)}%)`;
       const set = (id, txt, cls) => { const el = document.getElementById(id); if (el) { el.textContent = txt; if (cls) el.className = cls; } };
-      set('marketIndex', tx.price.toFixed(2), `market-val text-xl sm:text-2xl font-black font-mono ${col}`);
+      set('marketIndex', tx.price.toFixed(2), `market-val text-3xl sm:text-4xl font-black font-mono tracking-tight ${col}`);
       set('marketChange', chgTxt, `text-sm sm:text-base font-bold font-mono ${col}`);
       set('marketPct', pctTxt, `text-sm sm:text-base font-bold font-mono ${col}`);
       set('marketPrevClose', tx.prevClose.toFixed(2));
@@ -4246,7 +4260,7 @@ function getDynamicColorTier(rawPct) {
       if (ts && (idxDate || stkDate)) {
         const idxPart = li ? `加權 ${li.fresh ? '即時 ' : ''}${li.time.slice(5, 16).replace('-', '/')}` : `加權 ${shortDate(idxDate)}`;
         const stkPart = (stkDate && (stkDate !== idxDate || li)) ? `・個股 ${shortDate(stkDate)}` : '';
-        ts.textContent = `${idxPart}${stkPart}${lastLoadTime ? '・讀取 ' + lastLoadTime.slice(0, 5) : ''}`;
+        ts.textContent = `${idxPart}${stkPart}${lastLoadTime ? '・讀取 ' + lastLoadTime : ''}`;
         ts.title = '加權、個股各自的資料日期；「讀取」為本頁最後下載試算表的時間';
       }
     }
@@ -4299,37 +4313,26 @@ function getDynamicColorTier(rawPct) {
     }
     function closeDataStatus() { document.getElementById('dataStatusModal')?.classList.add('hidden'); }
 
-    // ---------- 安全抓取 ----------
-    async function fetchCsvText(url, timeoutMs = 12000) {
-      const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-      const timer = ctl ? setTimeout(() => ctl.abort(), timeoutMs) : null;
-      try {
-        const res = await fetch(url + '&_t=' + Date.now(), ctl ? { signal: ctl.signal, cache: 'no-store' } : { cache: 'no-store' });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const text = await res.text();
-        if (!text || /^\s*<(!doctype|html)/i.test(text)) throw new Error('非 CSV 內容');
-        return text;
-      } finally {
-        if (timer) clearTimeout(timer);
-      }
-    }
-
+    // ---------- 市場情報：三個來源各自載入，失敗時保留上次成功的內容 ----------
+    let intelReady = false, intelRaf = 0;
     async function loadMarketIntel() {
-      let results;
-      try {
-        results = await Promise.allSettled([
-          fetchCsvText(CSV_PREMARKET_URL),
-          fetchCsvText(CSV_VOLUME_URL),
-          fetchCsvText(CSV_POSTMARKET_URL)
-        ]);
-      } catch (e) { results = [{}, {}, {}]; }
-      const [pre, vol, post] = results;
-
-      try { preMarketItems = pre.status === 'fulfilled' ? parsePreMarket(pre.value) : null; } catch (e) { preMarketItems = null; }
-      try { lastPostMarketData = post.status === 'fulfilled' ? parsePostMarket(post.value) : null; } catch (e) { lastPostMarketData = null; }
-      try { marketVolumeBase = vol.status === 'fulfilled' ? parseVolumeSeries(vol.value) : []; } catch (e) { marketVolumeBase = []; }
+      const one = (key, label, url, use) => SP.load({ key, label, url, timeout: 12000, maxAge: refreshInFlight ? 0 : 45000, check: SP.csvCheck,
+        onData: text => { use(text); if (intelReady || (preMarketItems && lastPostMarketData)) scheduleIntel(); } });
+      const giveUp = setTimeout(() => { intelReady = true; if (preMarketItems || lastPostMarketData || marketVolumeBase.length) scheduleIntel(); }, 4000);
+      await Promise.all([
+        one('pre', '盤前快報', CSV_PREMARKET_URL, t => { preMarketItems = parsePreMarket(t); }),
+        one('vol', '量能紀錄', CSV_VOLUME_URL, t => { marketVolumeBase = parseVolumeSeries(t); }),
+        one('post', '盤後總結', CSV_POSTMARKET_URL, t => { lastPostMarketData = parsePostMarket(t); })
+      ]);
+      clearTimeout(giveUp);
+      intelReady = true;
+      scheduleIntel();
+    }
+    function scheduleIntel() { if (!intelRaf) intelRaf = setTimeout(() => { intelRaf = 0; renderIntelAll(); }, 0); }
+    function renderIntelAll() {
       try { patchVolumeFromPostMarket(marketVolumeBase, lastPostMarketData); } catch (e) { console.warn('盤後報告補 K 線失敗', e); }
       marketVolumeSeries = withLiveKlineBar(marketVolumeBase);
+      try { renderIndexHighStrip(); } catch (e) {}
 
       try { renderIntel(); } catch (e) { console.warn('市場情報繪製失敗', e); safeSetHtml('intelView', emptyStateHtml('市場情報暫時無法顯示', true)); }
       try { renderFuturesStrip(); } catch (e) { console.warn('台指期繪製失敗', e); }
@@ -4375,7 +4378,7 @@ function getDynamicColorTier(rawPct) {
 
       if (!hasPreData() && !hasPostData()) {
         safeSetHtml('intelMeta', '<span>盤前 / 盤後資料皆暫時無法取得</span>');
-        safeSetHtml('intelView', emptyStateHtml('市場情報暫時無法取得，請稍後按右上角刷新', true));
+        safeSetHtml('intelView', emptyStateHtml('市場情報暫時無法取得', true) + '<div class="text-center"><button onclick="handleRefresh()" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">重試</button></div>');
         return;
       }
 
@@ -4911,7 +4914,7 @@ function getDynamicColorTier(rawPct) {
       const bodyW = Math.max(Math.min(slot * 0.68, 12), 1);
       const UP = '#ef4444', DN = '#22c55e', FLAT = '#94a3b8';
       const dirColor = d => (d.c === null || d.o === null) ? FLAT : (d.c > d.o ? UP : (d.c < d.o ? DN : FLAT));
-      const axisText = (x, y, txt, anchor = 'end', op = 0.75) => `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="9" font-family="ui-monospace,monospace" fill="currentColor" fill-opacity="${op}">${txt}</text>`;
+      const axisText = (x, y, txt, anchor = 'end', op = 0.75) => `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="9" font-family="inherit" fill="currentColor" fill-opacity="${op}">${txt}</text>`;
       const hLine = (y, op = 0.1, dash = '') => `<line x1="${padL}" x2="${W - padR}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="currentColor" stroke-opacity="${op}" ${dash ? `stroke-dasharray="${dash}"` : ''}/>`;
       const poly = (key, yFn, color, width = 1.5, dash = false) => {
         const pts = data.map((d, i) => (d[key] !== null && d[key] !== undefined) ? `${xc(i).toFixed(1)},${yFn(d[key]).toFixed(1)}` : null).filter(Boolean);
@@ -4958,7 +4961,7 @@ function getDynamicColorTier(rawPct) {
         if (hiInfo && hiInfo.prevHigh >= lo && hiInfo.prevHigh <= hi) {
           const yy = yP(hiInfo.prevHigh).toFixed(1);
           svg += `<line x1="${padL}" x2="${W - padR}" y1="${yy}" y2="${yy}" stroke="#f59e0b" stroke-width="1" stroke-dasharray="6 3" stroke-opacity="0.9"/>
-                  <text x="${padL + 4}" y="${yy - 3}" font-size="9" font-weight="700" font-family="ui-monospace,monospace" fill="#f59e0b">前高 ${fmtPt(hiInfo.prevHigh)}</text>`;
+                  <text x="${padL + 4}" y="${yy - 3}" font-size="9" font-weight="700" font-family="inherit" fill="#f59e0b">前高 ${fmtPt(hiInfo.prevHigh)}</text>`;
         }
         let hiI = -1, loI = -1;
         data.forEach((d, i) => {
@@ -4968,7 +4971,7 @@ function getDynamicColorTier(rawPct) {
         });
         const mark = (i, v, above) => {
           const x = xc(i), anchor = x < W * 0.2 ? 'start' : (x > W * 0.8 ? 'end' : 'middle');
-          return `<text x="${x.toFixed(1)}" y="${(yP(v) + (above ? -4 : 11)).toFixed(1)}" text-anchor="${anchor}" font-size="9" font-weight="700" font-family="ui-monospace,monospace" fill="currentColor" fill-opacity="0.9">${fmtPt(v)}</text>`;
+          return `<text x="${x.toFixed(1)}" y="${(yP(v) + (above ? -4 : 11)).toFixed(1)}" text-anchor="${anchor}" font-size="9" font-weight="700" font-family="inherit" fill="currentColor" fill-opacity="0.9">${fmtPt(v)}</text>`;
         };
         if (hiI >= 0) svg += mark(hiI, data[hiI].h, true) + mark(loI, data[loI].l, false);
         svg += `<line x1="${padL}" x2="${W - padR}" y1="${(subTop - gap / 2).toFixed(1)}" y2="${(subTop - gap / 2).toFixed(1)}" stroke="currentColor" stroke-opacity="0.15"/>`;
@@ -4976,7 +4979,7 @@ function getDynamicColorTier(rawPct) {
 
       // ===== 副圖 =====
       const barW = Math.max(slot - (slot > 5 ? 2 : (slot > 2.5 ? 1 : 0)), 1);
-      const subLabel = (txt) => `<text x="${padL + 3}" y="${subTop + 9}" font-size="9" font-weight="700" font-family="ui-monospace,monospace" fill="currentColor" fill-opacity="0.6">${txt}</text>`;
+      const subLabel = (txt) => `<text x="${padL + 3}" y="${subTop + 9}" font-size="9" font-weight="700" font-family="inherit" fill="currentColor" fill-opacity="0.6">${txt}</text>`;
       if (sub === 'vol') {
         const vMax = Math.max(...data.map(d => d.val), 1);
         const vStep = niceStep(vMax, 2);
@@ -5117,15 +5120,9 @@ function getDynamicColorTier(rawPct) {
 
     async function loadHighs() {
       if (!CSV_HIGHS_URL) { highsStatus = 'unconfigured'; highMap = {}; applyHighInfo(); return; }
-      try {
-        const text = await fetchCsvText(CSV_HIGHS_URL);
-        highMap = parseHighs(text);
-        highsStatus = Object.keys(highMap).length ? 'ok' : 'error';
-      } catch (e) {
-        console.warn('高點追蹤讀取失敗', e);
-        highsStatus = 'error';
-      }
-      applyHighInfo();
+      const r = await SP.load({ key: 'highs', label: '高點追蹤', url: CSV_HIGHS_URL, quiet: true, timeout: 12000, maxAge: refreshInFlight ? 0 : 45000, check: SP.csvCheck,
+        onData: text => { highMap = parseHighs(text); highsStatus = Object.keys(highMap).length ? 'ok' : 'error'; applyHighInfo(); } });
+      if (!r.ok && !r.cached && !r.replaced) { highsStatus = 'error'; applyHighInfo(); }
     }
 
     function parseHighs(text) {
@@ -5190,20 +5187,16 @@ function getDynamicColorTier(rawPct) {
     let disposalMeta = null;
     const DISPOSAL_VOL_BADGES = ['窒息量', '量縮價跌', '量縮價漲', '持續量縮'];
 
-    async function fetchJsonTimeout(url, ms) {
-      const ctl = new AbortController();
-      const timer = setTimeout(() => ctl.abort(), ms);
-      try { const res = await fetch(url, { signal: ctl.signal, cache: 'no-store' }); if (!res.ok) throw new Error('HTTP ' + res.status); return await res.json(); }
-      finally { clearTimeout(timer); }
-    }
-
     async function loadDisposal() {
       if (!LIVE_API_URL) return;
-      let items = [], notices = [], sources = {}, updated = '';
-      try {
-        const j = await fetchJsonTimeout(LIVE_API_URL + (LIVE_API_URL.includes('?') ? '&' : '?') + 'action=disposal&_t=' + Date.now(), 20000);
-        if (j && Array.isArray(j.items)) { items = j.items; notices = j.notices || []; sources = j.sources || {}; updated = j.updated || ''; }
-      } catch (e) {}
+      const r = await SP.load({ key: 'disposal', label: '處置公告', url: LIVE_API_URL + '?action=disposal', quiet: true, timeout: 20000, retries: 1, maxAge: refreshInFlight ? 0 : 5 * 60e3,
+        check: t => { const j = JSON.parse(t); if (!j || !Array.isArray(j.items)) throw new Error('格式不正確');
+          if (!j.items.length && !Object.values(j.sources || {}).some(v => String(v).indexOf('ok') === 0)) throw new Error('公告來源暫時無法取得'); },
+        onData: t => applyDisposalData(JSON.parse(t)) });
+      if (!r.ok && !r.cached && !r.replaced) applyDisposalData({ items: [] });
+    }
+    function applyDisposalData(j) {
+      const items = j.items || [], notices = j.notices || [], sources = j.sources || {}, updated = j.updated || '';
       // 櫃買 OpenAPI 不允許瀏覽器跨網域讀取（CORS），只能由後端讀；讀不到時僅在資料狀態中標示，不再於瀏覽器直連
       const okSrc = k => String(sources[k] || '').indexOf('ok') === 0;
       const anyOk = Object.keys(sources).some(okSrc);
@@ -5405,7 +5398,7 @@ function getDynamicColorTier(rawPct) {
         <div class="bg-white dark:bg-slate-900 rounded-xl p-2 border border-slate-200 dark:border-slate-800 min-w-0">
           <span class="text-[10px] text-slate-500 dark:text-slate-400 block">${label}</span>
           <span class="text-sm font-black font-mono block truncate">${val}</span>
-          ${sub ? `<span class="text-[9px] text-slate-400 font-mono block truncate">${sub}</span>` : ''}
+          ${sub ? `<span class="text-[9px] text-slate-400 font-mono block break-words">${sub}</span>` : ''}
         </div>`;
 
       // A. 追蹤表前高（有設定高點追蹤時）
@@ -5528,7 +5521,8 @@ function getDynamicColorTier(rawPct) {
           <span>資料日 ${shortDate(highsDataDate)}${freshNoteText(highsDataDate) ? '・' + escHtml(freshNoteText(highsDataDate)) : ''}</span>
           <span>前高＝今日以前追蹤期間最高價；即將破新高＝收盤距前高 3% 內；達成新高(N)＝連續 N 日收盤創高</span>
         </div>
-        ${groups.map(g => {
+        ${groups.every(g => !g.items.length) ? '<div class="text-xs text-slate-400 py-2">今天沒有股票創新高或接近前高</div>' : ''}
+        ${groups.filter(g => g.items.length).map(g => {
           const expanded = highRadarExpanded.has(g.kind);
           const shown = expanded ? g.items : g.items.slice(0, LIMIT);
           return `
@@ -5553,16 +5547,12 @@ function getDynamicColorTier(rawPct) {
       msgBox.textContent = isMaint ? "正在切換為系統維護中..." : "正在切換為正常運行...";
 
       try {
-        const res = await fetch(BACKEND_API_URL, {
-          method: 'POST',
-          body: JSON.stringify({
-            action: 'setMaintenance',
-            status: isMaint ? "維護中" : "", // 傳入 status 供 GAS 寫入 AS11
-            admin: ADMIN_EMAIL,
-            token: (currentUser && currentUser.token) || ''
-          })
+        const result = await SP.post(BACKEND_API_URL, {
+          action: 'setMaintenance',
+          status: isMaint ? "維護中" : "", // 傳入 status 供 GAS 寫入 AS11
+          admin: ADMIN_EMAIL,
+          token: (currentUser && currentUser.token) || ''
         });
-        const result = await res.json();
         if (result.success) {
           msgBox.className = "text-[11px] font-medium text-center text-emerald-500 block";
           msgBox.textContent = isMaint ? "已成功切換為維護狀態 (已寫入 AS11)" : "已成功切換為正常運行狀態";

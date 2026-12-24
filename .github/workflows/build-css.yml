@@ -1,0 +1,25 @@
+name: 重建網頁樣式
+on:
+  push:
+    branches: [main]
+    paths: ['*.html', 'assets/*.js', 'tools/**']
+permissions:
+  contents: write
+jobs:
+  css:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci && npm run build
+        working-directory: tools
+      - name: 有變動才提交
+        run: |
+          if [ -n "$(git status --porcelain assets/app.css)" ]; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add assets/app.css
+            git commit -m '重建 assets/app.css'
+            git push
+          fi
